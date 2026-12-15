@@ -58,6 +58,9 @@ button:disabled{cursor:default}
 .quick-label{font-size:12px;color:#4b5563}
 .quick-num{font-size:11px;color:#b91c1c;font-weight:600}
 .stats-line{text-align:center;font-size:12px;color:#9aa1b2;padding:4px 0 0}
+.apk-line{text-align:center;margin-top:14px}
+.apk-line a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:13px;font-weight:600;color:#4f46e5;background:#fff;border:1px solid #e3e6ee;border-radius:999px;padding:8px 16px}
+.apk-tip{font-size:11px;color:#9aa1b2;margin-top:6px}
 
 /* quiz */
 .quiz-head{display:flex;align-items:center;gap:12px;padding:16px 0 14px}
@@ -983,6 +986,7 @@ function renderHome(bank){
       </button>
     </div>
     <div class="stats-line">累计答题 ${st.answered} 题 · 正确率 ${rate}%</div>
+    ${location.hostname === 'app.local' ? '' : `<div class="apk-line"><a href="mcu-quiz.apk" download>📱 下载安卓 APP</a><div class="apk-tip">安装后离线可用；iPhone 可在浏览器菜单「添加到主屏幕」</div></div>`}
   </div>`;
 }
 
