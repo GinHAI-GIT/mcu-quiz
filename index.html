@@ -1,0 +1,3984 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<title>刷题 · 在线练习</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:#f2f4f8;color:#172033;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;line-height:1.55;font-size:15px;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0}
+button:disabled{cursor:default}
+#app{min-height:100vh}
+.page{max-width:680px;margin:0 auto;padding:0 14px 48px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 14px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px}
+.brand .logo{font-size:20px}
+.ghost-btn{font-size:13px;color:#4b5563;border:1px solid #e3e6ee;background:#fff;border-radius:999px;padding:6px 12px}
+.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 30px rgba(16,24,40,.05);margin-bottom:14px}
+.bank-card{padding:16px 18px}
+.bank-name{font-size:17px;font-weight:700;word-break:break-word}
+.bank-meta{font-size:12px;color:#8a91a3;margin-top:4px}
+.sec-title{font-size:12px;font-weight:600;color:#8a91a3;margin:16px 2px 8px;letter-spacing:.02em}
+.sec-title:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid #e3e6ee;background:#fafbfc;border-radius:999px;padding:7px 13px;font-size:13px;color:#4b5563;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+.chip b{font-weight:600;color:#9aa1b2;font-size:12px}
+.chip.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
+.chip.on b{color:rgba(255,255,255,.75)}
+.seg{display:flex;background:#eef0f5;border-radius:12px;padding:4px;gap:2px}
+.seg-btn{flex:1;padding:8px 4px;border-radius:9px;font-size:13px;color:#5b6478;text-align:center;white-space:nowrap}
+.seg-btn.on{background:#fff;color:#1f2937;font-weight:600;box-shadow:0 1px 3px rgba(16,24,40,.1)}
+.primary-btn{background:#4f46e5;color:#fff;border-radius:14px;padding:13px 18px;font-weight:600;font-size:15px;width:100%;text-align:center;box-shadow:0 6px 16px rgba(79,70,229,.25);transition:.15s}
+.primary-btn:active{transform:scale(.985)}
+.primary-btn.big{margin-top:18px;padding:15px;font-size:16px}
+.primary-btn:disabled{opacity:.45}
+.secondary-btn{background:#eef0f5;color:#374151;border-radius:14px;padding:11px 16px;font-weight:600;font-size:14px}
+.secondary-btn.danger{background:#fdeeee;color:#b91c1c}
+.secondary-btn:disabled{opacity:.5}
+.link-btn{display:block;margin:14px auto 0;font-size:13px;color:#8a91a3;padding:8px}
+.hint{font-size:12px;color:#9aa1b2;text-align:center;margin-top:8px}
+.quick-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.quick-card{background:#fff;border-radius:16px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 18px rgba(16,24,40,.04)}
+.quick-ico{font-size:20px;line-height:1.2}
+.quick-label{font-size:12px;color:#4b5563}
+.quick-num{font-size:11px;color:#b91c1c;font-weight:600}
+.stats-line{text-align:center;font-size:12px;color:#9aa1b2;padding:4px 0 0}
+
+/* quiz */
+.quiz-head{display:flex;align-items:center;gap:12px;padding:16px 0 14px}
+.icon-btn{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:18px;color:#374151;border:1px solid #e3e6ee;flex:none}
+.quiz-progress-wrap{flex:1;min-width:0}
+.quiz-progress{height:6px;background:#e5e7ef;border-radius:99px;overflow:hidden}
+.quiz-progress-bar{height:100%;background:#4f46e5;border-radius:99px;transition:width .25s}
+.quiz-count{font-size:12px;color:#8a91a3;margin-top:5px}
+.quiz-mode-badge{font-size:12px;color:#4f46e5;background:#eef0ff;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.quiz-exam-btn{font-size:12px;color:#4f46e5;background:#eef0ff;border-radius:99px;padding:5px 11px;white-space:nowrap;font-weight:600}
+.q-tags{display:flex;gap:6px;margin-bottom:10px}
+.tag{font-size:11px;padding:3px 9px;border-radius:99px;font-weight:600}
+.tag-single{background:#eef4ff;color:#3b5bdb}
+.tag-multi{background:#f3eeff;color:#7048e8}
+.tag-judge{background:#e9f8f1;color:#0b7a4b}
+.tag-short{background:#fff3e4;color:#b45309}
+.tag-fill{background:#e0f2fe;color:#0369a1}
+.tag-review{background:#fdeeee;color:#b91c1c}
+.q-stem{font-size:17px;font-weight:600;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.options{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.opt{display:flex;align-items:flex-start;gap:10px;text-align:left;padding:12px 14px;border:1.5px solid #e7e9f0;border-radius:14px;background:#fff;font-size:15px;transition:.12s;line-height:1.55;width:100%}
+.opt-key{width:24px;height:24px;border-radius:50%;background:#f0f2f6;color:#5b6478;font-size:12px;font-weight:700;display:grid;place-items:center;flex:none;margin-top:1px}
+.opt-text{flex:1;min-width:0;word-break:break-word}
+.opt.sel{border-color:#4f46e5;background:#f3f4ff}
+.opt.sel .opt-key{background:#4f46e5;color:#fff}
+.opt.right{border-color:#16a34a;background:#edf9f1}
+.opt.right .opt-key{background:#16a34a;color:#fff}
+.opt.wrong{border-color:#dc2626;background:#fdf0f0}
+.opt.wrong .opt-key{background:#dc2626;color:#fff}
+.opt[disabled]{opacity:1}
+.judge-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.judge-btn{padding:18px;border-radius:14px;border:1.5px solid #e7e9f0;font-size:16px;font-weight:600;background:#fff;text-align:center}
+.judge-btn.sel{border-color:#4f46e5;background:#f3f4ff}
+.judge-btn.right{border-color:#16a34a;background:#edf9f1;color:#0b7a4b}
+.judge-btn.wrong{border-color:#dc2626;background:#fdf0f0;color:#b91c1c}
+.short-input{width:100%;min-height:110px;margin-top:16px;border:1.5px solid #e3e6ee;border-radius:14px;padding:12px 14px;font:inherit;line-height:1.6;resize:vertical;outline:none;background:#fff}
+.short-input:focus{border-color:#4f46e5;box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+.short-input:disabled{background:#f7f8fa}
+.result-banner{margin-top:16px;padding:11px 14px;border-radius:12px;font-weight:600;font-size:14px}
+.result-banner.ok{background:#e9f8ef;color:#15803d}
+.result-banner.bad{background:#fdeeee;color:#b91c1c}
+.answer-box{margin-top:14px;background:#f7f8fa;border-radius:14px;padding:14px}
+.answer-title{font-size:12px;color:#8a91a3;margin-bottom:4px;font-weight:600}
+.answer-text{font-size:14.5px;white-space:pre-wrap;word-break:break-word;color:#1f2937;line-height:1.65}
+.analysis{margin-top:12px}
+.analysis-text{font-size:14px;color:#4b5563;white-space:pre-wrap;line-height:1.65;word-break:break-word}
+.self-grade{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap;font-size:13px;color:#4b5563}
+.self-grade .btn-ok{background:#16a34a;color:#fff;border-radius:10px;padding:7px 14px;font-weight:600;font-size:13px}
+.self-grade .btn-bad{background:#dc2626;color:#fff;border-radius:10px;padding:7px 14px;font-weight:600;font-size:13px}
+.kw-hit{font-size:12px;color:#8a91a3;margin-top:6px}
+.kw-hit b{color:#15803d;font-weight:600}
+.quiz-actions{display:flex;gap:10px;margin-top:16px}
+.quiz-actions .primary-btn{flex:1}
+.nav-row{display:flex;gap:10px;margin-top:16px}
+.nav-row .secondary-btn,.nav-row .primary-btn{flex:1}
+
+/* result */
+.result-head{text-align:center;padding:26px 0 6px}
+.result-title{font-size:18px;font-weight:700}
+.score-ring{width:140px;height:140px;border-radius:50%;background:conic-gradient(#4f46e5 calc(var(--p)*1%), #e5e7f0 0);display:grid;place-items:center;margin:16px auto 8px}
+.score-ring-inner{width:112px;height:112px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-ring-inner b{font-size:26px;line-height:1.1}
+.score-ring-inner span{font-size:11px;color:#8a91a3;margin-top:2px}
+.result-sub{font-size:13px;color:#8a91a3;margin-top:4px}
+.result-stats{display:flex;justify-content:center;gap:28px;margin:18px 0 4px}
+.result-stat{text-align:center}
+.result-stat b{display:block;font-size:20px}
+.result-stat span{font-size:12px;color:#8a91a3}
+.c-ok{color:#15803d}.c-bad{color:#b91c1c}
+.allright{text-align:center;font-size:14px;color:#15803d;padding:6px 0}
+details.wrong-item{border:1px solid #e7e9f0;border-radius:12px;padding:10px 12px;margin-top:8px;background:#fff}
+details.wrong-item summary{cursor:pointer;font-size:14px;line-height:1.55;list-style:none;display:flex;gap:8px;align-items:flex-start}
+details.wrong-item summary::-webkit-details-marker{display:none}
+details.wrong-item summary::before{content:"▸";color:#9aa1b2;font-size:12px;margin-top:2px;flex:none}
+details.wrong-item[open] summary::before{content:"▾"}
+.wrong-body{padding-top:10px}
+.wrong-line{font-size:13.5px;margin-top:6px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.wrong-line span{display:inline-block;font-size:11px;color:#8a91a3;background:#f2f4f8;border-radius:6px;padding:1px 6px;margin-right:6px}
+.wrong-count{font-size:11px;color:#b91c1c;background:#fdeeee;border-radius:99px;padding:1px 8px;flex:none;margin-left:auto;white-space:nowrap}
+.wrong-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.mini-btn{font-size:12px;border-radius:9px;padding:6px 11px;background:#eef0f5;color:#374151;font-weight:600}
+.mini-btn.danger{background:#fdeeee;color:#b91c1c}
+.wrong-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0 12px}
+.wrong-top h2{margin:0;font-size:17px}
+.wrong-opts{display:flex;gap:8px;margin-bottom:14px}
+.wrong-opts .secondary-btn{flex:1}
+
+/* import */
+.import-area{width:100%;min-height:180px;border:1.5px solid #e3e6ee;border-radius:14px;padding:12px 14px;font:inherit;line-height:1.6;resize:vertical;outline:none;background:#fff;font-size:13px}
+.import-area:focus{border-color:#4f46e5;box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+.name-input{width:100%;border:1.5px solid #e3e6ee;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;outline:none;margin-top:8px}
+.name-input:focus{border-color:#4f46e5}
+.file-label{display:block;border:1.5px dashed #cfd5e2;border-radius:14px;padding:14px;text-align:center;color:#5b6478;font-size:13px;background:#fafbfc;cursor:pointer}
+.file-label input{display:none}
+.import-tips{font-size:12px;color:#8a91a3;line-height:1.8;margin-top:10px}
+.import-tips code{background:#f2f4f8;border-radius:5px;padding:1px 5px;font-size:11px;color:#4b5563}
+.two-col{display:flex;gap:10px;margin-top:12px}
+.two-col .secondary-btn{flex:1}
+.empty-card{text-align:center;padding:40px 20px}
+.empty-ico{font-size:38px}
+.empty-title{font-size:17px;font-weight:700;margin-top:8px}
+.empty-sub{font-size:13px;color:#8a91a3;margin:6px 0 18px}
+.bank-item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eef0f5}
+.bank-item:last-child{border-bottom:none}
+.bank-item-main{flex:1;min-width:0}
+.bank-item-name{font-size:15px;font-weight:600;word-break:break-word}
+.bank-item-meta{font-size:12px;color:#8a91a3}
+.bank-item-actions{display:flex;gap:6px;flex:none}
+.cur-badge{font-size:11px;color:#4f46e5;background:#eef0ff;border-radius:99px;padding:2px 8px;margin-left:6px;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:rgba(23,32,51,.92);color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:82vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:380px){
+  .seg-btn{font-size:12px;padding:8px 2px}
+  .quick-label{font-size:11px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="application/json" id="bank-data">
+[
+  {
+    "name": "单片机系统设计2 · 测试题（一）· 单选50题",
+    "questions": [
+      {
+        "type": "single",
+        "question": "下列指令中能能使变量kk高4位不变，低4位清0的是( )。",
+        "options": [
+          "kk=kk&0xf0",
+          "kk=kk&0x0f",
+          "kk=kk|0x0f",
+          "kk=kk|0xf0"
+        ],
+        "answer": "A",
+        "analysis": "保留高4位：&0xf0 把低4位清零。"
+      },
+      {
+        "type": "single",
+        "question": "51系列单片机系统中使用定时/计数器工作于方式1时，可以完成最大计数次数为( )。",
+        "options": [
+          "8192",
+          "2",
+          "65536",
+          "256"
+        ],
+        "answer": "C",
+        "analysis": "方式1为16位计数器，最大计数值 2^16 = 65536。"
+      },
+      {
+        "type": "single",
+        "question": "MCS-51单片机定时/计数器工作( )为2个8位计数器结构。",
+        "options": [
+          "方式2",
+          "方式1",
+          "方式0",
+          "方式3"
+        ],
+        "answer": "D",
+        "analysis": "方式3把 T0 拆成两个8位计数器（TL0 和 TH0），仅 T0 支持。"
+      },
+      {
+        "type": "single",
+        "question": "用51单片机的定时器T1作计数方式，用模式2，则TMOD值为( )。",
+        "options": [
+          "0x20",
+          "0x02",
+          "0x06",
+          "0x60"
+        ],
+        "answer": "D",
+        "analysis": "T1计数方式2：高4位 TMOD = 0x60（C/T=1，M1M0=10）。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机系统中使用非编码式的矩阵键盘时如需要12个按键，则最少需要用单片机   引脚( )个。",
+        "options": [
+          "7",
+          "6",
+          "8",
+          "12"
+        ],
+        "answer": "A",
+        "analysis": "12键用 3×4 矩阵，需 3+4=7 根引脚。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机应用系统中解决直流电机驱动能力问题，可使用( )实现。",
+        "options": [
+          "LS245",
+          "L298",
+          "定时器",
+          "中断系统"
+        ],
+        "answer": "B",
+        "analysis": "L298 是常用直流电机驱动芯片，用于提升驱动能力。"
+      },
+      {
+        "type": "single",
+        "question": "十六进制数( )其可表示为对应的十进制80。",
+        "options": [
+          "0x80",
+          "0x16",
+          "0x51",
+          "0x50"
+        ],
+        "answer": "D",
+        "analysis": "0x50 = 5×16 = 80。"
+      },
+      {
+        "type": "single",
+        "question": "51系列单片机中采用计数器T0完成计数50000次，应选择T0工作于工作方式( )。",
+        "options": [
+          "0",
+          "3",
+          "2",
+          "1"
+        ],
+        "answer": "D",
+        "analysis": "50000 超过8位/13位范围，需用16位方式1。"
+      },
+      {
+        "type": "single",
+        "question": "51系列单片机中定时/计数器T1不能工作于工作方式( )。",
+        "options": [
+          "1",
+          "2",
+          "3",
+          "0"
+        ],
+        "answer": "C",
+        "analysis": "方式3只有 T0 能设置，T1 不能工作在方式3。"
+      },
+      {
+        "type": "single",
+        "question": "用8031的定时器T0工作于方式2时计数100次时，则TL0的初值为( )。",
+        "options": [
+          "256",
+          "100",
+          "65436",
+          "156"
+        ],
+        "answer": "D",
+        "analysis": "方式2初值 = 256 − 100 = 156（0x9C）。"
+      },
+      {
+        "type": "single",
+        "question": "当单片机定时器T0工作在方式1，初值存放在寄存器( )中。",
+        "options": [
+          "TL0和TH0",
+          "TL1",
+          "TH0",
+          "TL0"
+        ],
+        "answer": "A",
+        "analysis": "方式1是16位计数器，初值存放在 TH0 和 TL0。"
+      },
+      {
+        "type": "single",
+        "question": "当单片机定时器T0发出中断请求后，中断响应的条件是( )。",
+        "options": [
+          "IE=0x82",
+          "IE=0x61",
+          "ET0=1",
+          "EX0=1"
+        ],
+        "answer": "A",
+        "analysis": "允许 T0 中断：EA=1，ET0=1，即 IE=0x82。"
+      },
+      {
+        "type": "single",
+        "question": "当单片机定时器T1发出中断请求后，中断响应的条件是( )。",
+        "options": [
+          "IE=0x88",
+          "IE=0x64",
+          "EX1=1",
+          "EA=1"
+        ],
+        "answer": "A",
+        "analysis": "允许 T1 中断：EA=1，ET1=1，即 IE=0x88。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机C语句中，用“char”定义变量最大值为( )。",
+        "options": [
+          "32767",
+          "127",
+          "65535",
+          "255"
+        ],
+        "answer": "B",
+        "analysis": "C51 中 char 为8位有符号字符型，最大 127。"
+      },
+      {
+        "type": "single",
+        "question": "在51系列单片机系统中使用定时/计数器进行计数时，可完成最大计数次数为( )。",
+        "options": [
+          "2",
+          "8192",
+          "65536",
+          "256"
+        ],
+        "answer": "C",
+        "analysis": "16位计数器最大计数值 2^16 = 65536。"
+      },
+      {
+        "type": "single",
+        "question": "二进制数01001000其对应的十六进制可表示为( )。",
+        "options": [
+          "0x32",
+          "0x48",
+          "0x80",
+          "0x30"
+        ],
+        "answer": "B",
+        "analysis": "0100 1000 = 0x48。"
+      },
+      {
+        "type": "single",
+        "question": "二进制数00110010其对应的十六进制可表示为( )。",
+        "options": [
+          "0x80",
+          "0x32",
+          "0x190",
+          "0x50"
+        ],
+        "answer": "B",
+        "analysis": "0011 0010 = 0x32。"
+      },
+      {
+        "type": "single",
+        "question": "下列指令中能能使变量a低4位不变，高4位置1的是( )。",
+        "options": [
+          "a=a&0xf0",
+          "a=a|0x0f",
+          "a=a&0x0f",
+          "a=a|0xf0"
+        ],
+        "answer": "D",
+        "analysis": "a|0xf0：低4位不变，高4位置1（原选项漏写 0，已补全）。"
+      },
+      {
+        "type": "single",
+        "question": "单片机应用程序一般存放在( )中。",
+        "options": [
+          "寄存器",
+          "ROM",
+          "CPU",
+          "RAM"
+        ],
+        "answer": "B",
+        "analysis": "程序一般固存在 ROM/Flash 中。"
+      },
+      {
+        "type": "single",
+        "question": "二进制数01000000其对应的十六进制可表示为( )。",
+        "options": [
+          "0x40",
+          "0x12",
+          "0x80",
+          "0x28"
+        ],
+        "answer": "A",
+        "analysis": "0100 0000 = 0x40。"
+      },
+      {
+        "type": "single",
+        "question": "MCS-51单片机各中断允许的设定是利用寄存器( )。",
+        "options": [
+          "TMOD",
+          "IP",
+          "SCON",
+          "IE"
+        ],
+        "answer": "D",
+        "analysis": "IE 为中断允许寄存器。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机C语句中，用“int”定义数据表示的范围为( )。",
+        "options": [
+          "0~255",
+          "-128~127",
+          "-32768~32767",
+          "0~65535"
+        ],
+        "answer": "C",
+        "analysis": "C51 int 为16位有符号整型：−32768～32767。"
+      },
+      {
+        "type": "single",
+        "question": "MCS-51单片机各中断源的优先级别设定是利用寄存器( )。",
+        "options": [
+          "IP",
+          "SCON",
+          "TMOD",
+          "PCON"
+        ],
+        "answer": "A",
+        "analysis": "IP 为中断优先级寄存器。"
+      },
+      {
+        "type": "single",
+        "question": "十六进制数0x50其对应的十进制可表示为( )。",
+        "options": [
+          "32",
+          "100",
+          "80",
+          "50"
+        ],
+        "answer": "C",
+        "analysis": "0x50 = 80。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机C语句中，用“unsigned  int”定义数据表示的范围为( )。",
+        "options": [
+          "-128~127",
+          "0~65535",
+          "0~255",
+          "-32768~32767"
+        ],
+        "answer": "B",
+        "analysis": "unsigned int 为16位无符号：0～65535。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机系统中使用非编码式的矩阵键盘时如需要16个按键，则最少需要用单片机引脚( )个。",
+        "options": [
+          "16",
+          "10",
+          "6",
+          "8"
+        ],
+        "answer": "D",
+        "analysis": "16键用4×4矩阵，需4+4=8根引脚。"
+      },
+      {
+        "type": "single",
+        "question": "51系列单片机中定时/计数器T1中断信号为高优先级的指令为( )。",
+        "options": [
+          "PT1=1",
+          "PT0=1",
+          "PX1=1",
+          "PX0=1"
+        ],
+        "answer": "A",
+        "analysis": "PT1=1 将 T1 中断设为高优先级。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机系统中使用非编码式的矩阵键盘时如需要13个按键，则最少需要用单片机引脚( )个。",
+        "options": [
+          "9",
+          "7",
+          "8",
+          "13"
+        ],
+        "answer": "C",
+        "analysis": "13键至少要4+4=8根引脚（3×4只能12键）。"
+      },
+      {
+        "type": "single",
+        "question": "单片机STC89C52的XTAL1和XTAL2引脚是( )引脚。",
+        "options": [
+          "外接晶振",
+          "外接中断",
+          "外接串行口",
+          "外接定时器"
+        ],
+        "answer": "A",
+        "analysis": "XTAL1、XTAL2 外接晶振。"
+      },
+      {
+        "type": "single",
+        "question": "单片机RST引脚外接的是( )电路。",
+        "options": [
+          "中断",
+          "显示",
+          "复位",
+          "时钟"
+        ],
+        "answer": "C",
+        "analysis": "RST 外接复位电路。"
+      },
+      {
+        "type": "single",
+        "question": "下列指令中不能让变量kk的值由2变为4的是( )。",
+        "options": [
+          "kk=(kk+1)*2",
+          "kk=kk+2",
+          "kk+=2",
+          "kk=kk*2"
+        ],
+        "answer": "A",
+        "analysis": "平台判分答案为 A；原卷选项 C 写作 kk=+2 应为 kk+=2 的笔误，修正后 C 能使 2 变 4。"
+      },
+      {
+        "type": "single",
+        "question": "单片机P3.2引脚可外接( )信号。",
+        "options": [
+          "定时",
+          "计数脉冲",
+          "中断",
+          "时钟"
+        ],
+        "answer": "C",
+        "analysis": "P3.2 是 INT0，可接外部中断信号。"
+      },
+      {
+        "type": "single",
+        "question": "单片机RST引脚外接的是( )电路。",
+        "options": [
+          "中断",
+          "显示",
+          "时钟",
+          "复位"
+        ],
+        "answer": "D",
+        "analysis": "RST 外接复位电路。"
+      },
+      {
+        "type": "single",
+        "question": "MCS-51单片机采用fosc=12MHz的晶振，则系统的机器周期为( )μS。",
+        "options": [
+          "2",
+          "12",
+          "1000",
+          "1"
+        ],
+        "answer": "D",
+        "analysis": "机器周期 = 12 / fosc = 12 / 12MHz = 1μs；原试卷错选 B。"
+      },
+      {
+        "type": "single",
+        "question": "已知1只共阳极数码管显示器，其中a笔段为字形代码的最低位，若需显示数字2，它的字形代码应为( )。",
+        "options": [
+          "0x99",
+          "0xa4",
+          "0xb0",
+          "0xf9"
+        ],
+        "answer": "B",
+        "analysis": "共阳极2（a,b,d,e,g亮）低有效：~0x5B = 0xA4。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机系统中使用按钮开关时为保证可靠性常采用软件( )方式实现去抖的。",
+        "options": [
+          "查询",
+          "看门狗",
+          "延时",
+          "中断"
+        ],
+        "answer": "C",
+        "analysis": "软件去抖常用延时10~20ms再确认。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机系统中使用非编码式的矩阵键盘时如需要15个按键，则最少需要用单片机引脚( )个。",
+        "options": [
+          "8",
+          "12",
+          "6",
+          "7"
+        ],
+        "answer": "A",
+        "analysis": "15键用 3×5 或4×4，需 3+5=8 根引脚。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机应用系统仿真过程中，能将程序导入单片机进行系统软硬件仿真的是软件( )。",
+        "options": [
+          "word",
+          "portel",
+          "keil C",
+          "proteus"
+        ],
+        "answer": "D",
+        "analysis": "Proteus 用于单片机系统软硬件仿真。"
+      },
+      {
+        "type": "single",
+        "question": "MCS-51单片机定时/计数器T1产生的中断信号为( )。",
+        "options": [
+          "TR1",
+          "TF1",
+          "TF0",
+          "TR0"
+        ],
+        "answer": "B",
+        "analysis": "T1 溢出标志为 TF1。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机C语句中，用“unsigned char”定义数据表示的范围为( )。",
+        "options": [
+          "0~255",
+          "-32768~32767",
+          "0~65535",
+          "-128~127"
+        ],
+        "answer": "A",
+        "analysis": "unsigned char 为8位无符号：0～255。"
+      },
+      {
+        "type": "single",
+        "question": "单片机8051的XTAL1和XTAL2引脚是( )引脚。",
+        "options": [
+          "外接定时器",
+          "外接串行口",
+          "外接晶振",
+          "外接中断"
+        ],
+        "answer": "C",
+        "analysis": "XTAL1、XTAL2 接晶振。"
+      },
+      {
+        "type": "single",
+        "question": "已知1只共阴极数码管显示器，其中a笔段为字形代码的最低位，若需显示数字5，它的字形代码应为( )。",
+        "options": [
+          "0x3f",
+          "0x6d",
+          "0x07",
+          "0x82"
+        ],
+        "answer": "B",
+        "analysis": "共阴极5：a,c,d,f,g亮 = 0x6D。"
+      },
+      {
+        "type": "single",
+        "question": "下列指令中能能使变量num低4位不变，高4位置1的是( )。",
+        "options": [
+          "num=num|0xf0",
+          "num=num&0xf0",
+          "num=num&0x0f",
+          "num=num|0x0f"
+        ],
+        "answer": "A",
+        "analysis": "num|0xf0 低4位不变，高4位置1。"
+      },
+      {
+        "type": "single",
+        "question": "能设置外部中断信号INT1的中断触发方式为跳变触发的指令是( )。",
+        "options": [
+          "EX1=1",
+          "EA=1",
+          "ET1=1",
+          "IT1=1"
+        ],
+        "answer": "D",
+        "analysis": "IT1=1 设置外部中断1为下降沿触发；题图中为 INT1。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机系统中将外部中断INT1信号引入单片机，应通过单片机引脚( )引入。",
+        "options": [
+          "P3.2",
+          "P3.4",
+          "P3.3",
+          "P3.5"
+        ],
+        "answer": "C",
+        "analysis": "INT1 接 P3.3（INT0 为 P3.2）。"
+      },
+      {
+        "type": "single",
+        "question": "已知1只共阴极数码管显示器，其中a笔段为字形代码的最低位，若需显示数字1，它的字形代码应为( )。",
+        "options": [
+          "0x06",
+          "0x3F",
+          "0xF9",
+          "0x30"
+        ],
+        "answer": "A",
+        "analysis": "共阴极1：b,c亮 = 0x06。"
+      },
+      {
+        "type": "single",
+        "question": "已知1只共阴极数码管显示器，其中a笔段为字形代码的最低位，若需显示数字6，它的字形代码应为( )。",
+        "options": [
+          "0x7d",
+          "0x07",
+          "0x6d",
+          "0x06"
+        ],
+        "answer": "A",
+        "analysis": "共阴极6：a,c,d,e,f,g亮 = 0x7D。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机C语句中，用类型( )定义数据表示的范围为0~255。",
+        "options": [
+          "unsigned char",
+          "int",
+          "char",
+          "unsigned int"
+        ],
+        "answer": "A",
+        "analysis": "unsigned char 范围 0～255。"
+      },
+      {
+        "type": "single",
+        "question": "单片机最小系统中可以不需要的电路为( )。",
+        "options": [
+          "复位电路",
+          "时钟电路",
+          "数码管显示电路",
+          "单片机"
+        ],
+        "answer": "C",
+        "analysis": "最小系统不需要数码管显示电路。"
+      },
+      {
+        "type": "single",
+        "question": "已知共阴极数码管显示器，其中a笔段为字形代码的最低位，若需显示数字2，它的字形代码应为( )。",
+        "options": [
+          "0x4f",
+          "0x06",
+          "0xf9",
+          "0x5b"
+        ],
+        "answer": "D",
+        "analysis": "共阴极2：a,b,d,e,g亮 = 0x5B。"
+      }
+    ]
+  },
+  {
+    "name": "单片机系统设计2 · 测试题（二）· 判断45题",
+    "questions": [
+      {
+        "type": "judge",
+        "question": "MCS-51单片机系统可以没有复位电路。( )",
+        "answer": "错",
+        "analysis": "单片机需复位电路才能从确定状态开始运行。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机的两个定时/计数器只能实现计数功能。( )",
+        "answer": "错",
+        "analysis": "T0/T1 既能定时也能计数。"
+      },
+      {
+        "type": "judge",
+        "question": "51单片机的串行口通信方式为全双工异步通信方式。( )",
+        "answer": "对",
+        "analysis": "51 的 UART 为全双工异步串行通信。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机程序存储器存放的必须是*.C的源程序。( )",
+        "answer": "错",
+        "analysis": "程序存储器存的是机器码（.hex 等），不是 C 源程序。"
+      },
+      {
+        "type": "judge",
+        "question": "在51系列单片机中指令“int max”定义的变量max为16位的整型变量。( )",
+        "answer": "对",
+        "analysis": "C51 中 int 是16位有符号整型。"
+      },
+      {
+        "type": "judge",
+        "question": "二进制数0010101化成十进制数为15。( )",
+        "answer": "错",
+        "analysis": "0010101₂ = 21。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机的定时/计数器T0工作在方式2时，TH0与TL0的初值相同。( )",
+        "answer": "对",
+        "analysis": "方式2为8位自动重装，TH0 与 TL0 初值相同。"
+      },
+      {
+        "type": "judge",
+        "question": "51系列单片机中定时/计数器T1的中断源为TF0。( )",
+        "answer": "错",
+        "analysis": "T1 的中断标志是 TF1，不是 TF0。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机系统中需要4个按键时，最好选择独立式键盘结构形式。( )",
+        "answer": "对",
+        "analysis": "按键较少时用独立式简单方便。"
+      },
+      {
+        "type": "judge",
+        "question": "在51系列单片机中指令“char time”定义的变量time为8位的字符型变量。( )",
+        "answer": "对",
+        "analysis": "char 为8位字符型（有符号）。"
+      },
+      {
+        "type": "judge",
+        "question": "对于分支结构的程序总可能有一部分程序段不会被执行。( )",
+        "answer": "对",
+        "analysis": "分支结构按条件执行，必有一部分分支不执行。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机的P0口作为I/O口使用时必需外接上拉电阻。( )",
+        "answer": "对",
+        "analysis": "P0 作通用 I/O 时为开漏输出，需要外接上拉电阻。"
+      },
+      {
+        "type": "judge",
+        "question": "数码管的位数只有1位时应采用动态显示控制方式。( )",
+        "answer": "错",
+        "analysis": "1位数码管用静态显示即可，动态显示多用于多位数码管。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机的P0口作为I/O口使用时需接上拉电阻。( )",
+        "answer": "对",
+        "analysis": "P0 作为 I/O 口需外接上拉电阻。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机的复位有上电自动复位和按钮手动复位两种。( )",
+        "answer": "对",
+        "analysis": "复位方式有上电自动复位和按键手动复位等。"
+      },
+      {
+        "type": "judge",
+        "question": "主函数不可以被其它函数调用。( )",
+        "answer": "对",
+        "analysis": "main 由启动代码调用，一般不作为普通函数被其他函数调用。"
+      },
+      {
+        "type": "judge",
+        "question": "在51系列单片机中指令“int count”定义的变量count为16位的整型变量。( )",
+        "answer": "对",
+        "analysis": "C51 中 int 是16位整型。"
+      },
+      {
+        "type": "judge",
+        "question": "51单片机可以直接识别所有类型的传感器输出的信号。( )",
+        "answer": "错",
+        "analysis": "51 只能直接处理数字信号，模拟量需 A/D 转换等。"
+      },
+      {
+        "type": "judge",
+        "question": "二进制数01010110转化成十六进制数为0x56。( )",
+        "answer": "对",
+        "analysis": "0101 0110 = 0x56。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机系统中需要9个按键时，必需选择矩阵式键盘结构形式。( )",
+        "answer": "错",
+        "analysis": "9键可用独立式也可用矩阵式，并非必须矩阵式。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机系统必须有上电自动复位方式系统才能正常工作。( )",
+        "answer": "错",
+        "analysis": "可有按键手动复位等方式，上电自动复位不是唯一。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机系统中需要8个按键时，必需选择独立式键盘结构形式。( )",
+        "answer": "错",
+        "analysis": "8键可用独立式也可用矩阵式，并非必须独立式。"
+      },
+      {
+        "type": "judge",
+        "question": "中断可以提高CPU的工作效率。( )",
+        "answer": "对",
+        "analysis": "中断使 CPU 不必循环查询，能提高效率。"
+      },
+      {
+        "type": "judge",
+        "question": "51系列单片机有2个外部中断源。( )",
+        "answer": "对",
+        "analysis": "51 有 INT0、INT1 两个外部中断源。"
+      },
+      {
+        "type": "judge",
+        "question": "功耗大是液晶显示器的缺点之一。( )",
+        "answer": "错",
+        "analysis": "LCD 功耗低，功耗大不是其缺点。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机的晶振频率越高，其指令执行速度越快。( )",
+        "answer": "对",
+        "analysis": "同型号单片机，晶振频率越高，指令执行越快。"
+      },
+      {
+        "type": "judge",
+        "question": "在51系列单片机中指令“char num”定义的变量num为16位的实数型变量。( )",
+        "answer": "错",
+        "analysis": "char 是8位字符型，不是16位实数型。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机系统必须有按键复位电路系统才能正常工作。( )",
+        "answer": "错",
+        "analysis": "复位方式可有上电自动复位，不一定需要按键复位。"
+      },
+      {
+        "type": "judge",
+        "question": "二进制数01000101化成十六进制数为0x45。( )",
+        "answer": "对",
+        "analysis": "0100 0101 = 0x45。"
+      },
+      {
+        "type": "judge",
+        "question": "二进制数01000110化成十进制数为46。( )",
+        "answer": "错",
+        "analysis": "0100 0110₂ = 70，不是 46。"
+      },
+      {
+        "type": "judge",
+        "question": "在51系列单片机中指令“bit bz”定义的变量bz为8位的字符型变量。( )",
+        "answer": "错",
+        "analysis": "bit 是1位位变量，不是8位字符型。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机系统中时钟频率fosc越高，CPU执行越慢。( )",
+        "answer": "错",
+        "analysis": "时钟频率越高，执行越快。"
+      },
+      {
+        "type": "judge",
+        "question": "51系列单片机只有2个中断源。( )",
+        "answer": "错",
+        "analysis": "51 有5个中断源（2外部+2定时+1串口）。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机的外部中断信号可以从P2口输入。( )",
+        "answer": "错",
+        "analysis": "外部中断从 P3.2/P3.3 输入，不在 P2 口。"
+      },
+      {
+        "type": "judge",
+        "question": "51系列单片机中定时/计数器T1的中断源为INT1。( )",
+        "answer": "错",
+        "analysis": "T1 中断源是 TF1（定时器1溢出标志），不是 INT1。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机应用系统的开发实际上就是程序设计。( )",
+        "answer": "错",
+        "analysis": "系统开发包括硬件设计与软件设计。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机的晶振频率越高，其运算速度越快。( )",
+        "answer": "对",
+        "analysis": "晶振频率越高，运算速度越快。"
+      },
+      {
+        "type": "judge",
+        "question": "51单片机只能直接识别输出为数字式的传感器信号。( )",
+        "answer": "对",
+        "analysis": "51 引脚只能直接识别数字式信号。"
+      },
+      {
+        "type": "judge",
+        "question": "对于循环结构的程序可能有一部分程序段不被执行。( )",
+        "answer": "对",
+        "analysis": "循环条件可能一开始就不满足，循环体可能一次也不执行。"
+      },
+      {
+        "type": "judge",
+        "question": "在进行单片机系统设计时包括硬件系统和软件系统设计两部分。( )",
+        "answer": "对",
+        "analysis": "单片机系统设计包括硬件系统和软件系统两部分。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机的主频越高，其运算速度越快。( )",
+        "answer": "对",
+        "analysis": "主频越高，运算速度越快。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机的P3口具有第二功能。( )",
+        "answer": "对",
+        "analysis": "P3 口具有第二功能。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机的定时/计数器T1不能实现计数功能。( )",
+        "answer": "错",
+        "analysis": "T1 也能配置为计数器。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机的两个定时/计数器中T0为定时功能，T1为计数功能。( )",
+        "answer": "错",
+        "analysis": "T0、T1 都可独立配置为定时或计数，并非固定分工。"
+      },
+      {
+        "type": "judge",
+        "question": "二进制数1010111化成十进制数为67。( )",
+        "answer": "错",
+        "analysis": "1010111₂ = 87，不是 67。"
+      }
+    ]
+  },
+  {
+    "name": "单片机系统设计2 · 测试题（三）· 填空50题",
+    "questions": [
+      {
+        "type": "fill",
+        "question": "51系列单片机的外部中断信号INT0从单片机引脚_______接入。",
+        "answer": "P3.2",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "STC89C52单片机引脚直接能识别的是____式的传感器信号。",
+        "answer": "数字|数字式",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "已知1只共阴极数码管显示器，其中a笔段为字形代码的最低位，若需显示数字0，它的字形代码应为0x____。",
+        "answer": "3F",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "MCS-51单片机的P ____ 口作为通用的I/O端口功能时，必须外接上拉电阻。",
+        "answer": "0|P0",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "在51系列单片机应用系统设计中当按键数量较多时为了节省单片机I/O口最好采用____式结构的键盘。",
+        "answer": "矩阵",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "将CPU、____、I/O口和实时控制器件集成在一个芯片上称为单片微型计算机，简称单片机。",
+        "answer": "存储器",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "已知有一只数码管显示器其公共端接低电平时才能显示字符，则说明该数码管为共____数码管。",
+        "answer": "阴|阴极",
+        "analysis": "公共端接低电平→共阴极数码管。"
+      },
+      {
+        "type": "fill",
+        "question": "单片机应用系统中常用的显示器件有显示运行状态的发光二极管、显示数值大小数码管的和可显示图形的____显示器。",
+        "answer": "LCD|液晶",
+        "analysis": "LCD 液晶显示器，前后文已给出 LCD。"
+      },
+      {
+        "type": "fill",
+        "question": "单片机应用系统中常用的显示器件有显示运行状态的发光二极管、显示数值大小的____和可显示图形的LCD显示器。",
+        "answer": "数码管",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "在51系列单片机应用系统设计中为为保证可靠性常采用去抖动措施是用软件____方式实现。",
+        "answer": "延时|软件延时",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "单片机具有价格低、功能强、功耗____等特点。",
+        "answer": "低",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "单片机最小系统由单片机、电源电路、____和复位电路组成。",
+        "answer": "时钟电路|时钟",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "将十进制数30转换为对应的十六进制数可表示为0x____。",
+        "answer": "1E",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "51系列单片机中定时/计数器的工作方式1为 ____ 位计数器结构。",
+        "answer": "16",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "51系列单片机中要响应外部中断源INT0对应的中断服务函数应将对应的源允许EX0应设置为 ____",
+        "answer": "1",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "51单片机的P ____ 口只有I/O功能。",
+        "answer": "1|P1",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "51系列单片机的定时/计数器T0作为计数器时外部计数脉冲信号从单片机引脚_____接入。",
+        "answer": "P3.4",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "将十进制数100转换为对应的十六进制数可表示为0x ____",
+        "answer": "64",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "单片机最小系统由单片机、电源电路、____和时钟电路组成。",
+        "answer": "复位电路|复位",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "51系列单片机最小系统中____电路主要是让单片机从主函数的第一条语句开始执行。",
+        "answer": "复位",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "在51系列单片机应用系统设计中当显示数据位数较多时为了节省单片机I/O口最好采用____数码管连接方式。",
+        "answer": "动态",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "51系列单片机中要响应外部中断源INT1对应的中断服务函数应将对应的源允许EX1应设置为 ____",
+        "answer": "1",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "将十进制数50转换为对应的十六进制数可表示为0x ____",
+        "answer": "32",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "在矩阵键盘中常用的两种键位的识别方法为行扫描法和____法。",
+        "answer": "线反转|线反转法",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "将十进制数20转换为对应的十六进制数可表示为0x ____",
+        "answer": "14",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "51系列单片机在多个中断源中要改变自然排队顺序可使用寄存器____实现。",
+        "answer": "IP",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "551系列单片机中定时/计数器的工作方式1为 ____ 位计数器结构。",
+        "answer": "16",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "将____、存储器、I/O口和实时控制器件集成在一个芯片上称为单片微型计算机，简称单片机。",
+        "answer": "CPU",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "定义的变量为“unsigned int”的数据类型时其取值范围为 ________。",
+        "answer": "0~65535",
+        "analysis": "unsigned int 是16位无符号整型：0~65535。"
+      },
+      {
+        "type": "fill",
+        "question": "已知一只共阳极数码管显示器，其中a笔段为字形代码的最低位，若需显示数字3，它的字形代码应为0x____。",
+        "answer": "B0",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "将CPU、存储器、I/O口和____集成在一个芯片上称为单片微型计算机，简称单片机。",
+        "answer": "实时控制器件",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "51系列单片机中定时/计数器的工作方式0为 ____ 位计数器结构。",
+        "answer": "13",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "单片机在进行应用系统设计时如要将*.hex目标程序下载到单片机的程序存储器中，可使用____实现。",
+        "answer": "编程器|下载器|下载软件|烧录器",
+        "analysis": "用编程器/下载器把 .hex 目标程序烧写到程序存储器。"
+      },
+      {
+        "type": "fill",
+        "question": "在单片机应用系统中当按键只需要两个，则最好采用____式键盘结构。",
+        "answer": "独立",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "已知一只共阳极数码管显示器，其中a笔段为字形代码的最低位，若需显示数字7，它的字形代码应为0x____。",
+        "answer": "F8",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "单片机最小系统由____、电源电路、时钟电路和复位电路组成。",
+        "answer": "单片机",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "在矩阵键盘中常用的两种键位的识别方法为____法和线反转法。",
+        "answer": "行扫描|行扫描法",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "单片机在进行应用系统设计时包括硬件设计和____设计。",
+        "answer": "软件",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "51系列单片机的定时/计数器T1作为计数器时外部计数脉冲信号从引脚_______接入。",
+        "answer": "P3.5",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "A51系列单片机中定时/计数器的工作方式2为 ____ 位计数器结构。",
+        "answer": "8",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "单片机在进行应用系统设计时包括____设计和软件设计。",
+        "answer": "硬件",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "将十进制数80转换为对应的十六进制数可表示为0x ____",
+        "answer": "50",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "T89S51单片机中外部中断有 ____ 个。",
+        "answer": "2|两个|两",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "MCS-51单片机的P0口作为通用的I/O端口功能时，必须外接____电阻。",
+        "answer": "上拉",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "已知一只共阳极数码管显示器，其中a笔段为字形代码的最低位，若需显示数字5，它的字形代码应为0x ____",
+        "answer": "92",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "在51系列单片机中定时/计数器的工作方式 ____ 为16位计数器结构。",
+        "answer": "1",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "当51系列单片机的复位引脚RST为____(高/低)电平时才能使单片机复位。",
+        "answer": "高|高电平",
+        "analysis": "51 单片机 RST 高电平有效，持续足够时间后复位。"
+      },
+      {
+        "type": "fill",
+        "question": "将CPU、存储器、I/O口和实时控制器件集成在一个芯片上称为单片微型计算机，简称____。",
+        "answer": "单片机",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "当51系列单片机的复位引脚RST为24个以上振荡周期的高电平时才能使单片机____。",
+        "answer": "复位",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "1系列单片机中要响应定时器T1对应的中断应将对应的源允许位____应设置为1。",
+        "answer": "ET1",
+        "analysis": ""
+      }
+    ]
+  },
+  {
+    "name": "单片机系统设计2 · 测试题（四）· 简答8题",
+    "questions": [
+      {
+        "type": "short",
+        "question": "独立式按键和矩阵式按键分别具有什么特点?各适用于什么场合?",
+        "answer": "独立式按键：每个按键各占一根I/O口线，各键相互独立，电路简单、程序简单，但占用I/O口多，适用于按键数量较少的场合（如4个以内）。\n矩阵式按键：按键按行、列排列，行线和列线分别接I/O口，通过行扫描法或线反转法识别，占用I/O口少（m×n个键仅需m+n根线），但电路和程序较复杂，适用于按键数量较多的场合。",
+        "keywords": [
+          "独立式",
+          "矩阵式",
+          "I/O",
+          "行扫描",
+          "线反转",
+          "数量少",
+          "数量多"
+        ],
+        "analysis": "要点：独立式一线一键、简单费口；矩阵式行列共享、省口但要扫描/反转。"
+      },
+      {
+        "type": "short",
+        "question": "51单片机P3口的第二功能分别是什么?",
+        "answer": "P3口第二功能：\nP3.0：RXD（串行口输入）\nP3.1：TXD（串行口输出）\nP3.2：INT0（外部中断0输入，低电平有效）\nP3.3：INT1（外部中断1输入，低电平有效）\nP3.4：T0（定时/计数器0外部计数脉冲输入）\nP3.5：T1（定时/计数器1外部计数脉冲输入）\nP3.6：WR（外部数据存储器写选通，低电平有效）\nP3.7：RD（外部数据存储器读选通，低电平有效）",
+        "keywords": [
+          "RXD",
+          "TXD",
+          "INT0",
+          "INT1",
+          "T0",
+          "T1",
+          "WR",
+          "RD"
+        ],
+        "analysis": "口诀：RXD/TXD、INT0/INT1、T0/T1、WR/RD。"
+      },
+      {
+        "type": "short",
+        "question": "51单片机定时/计数器的定时功能和计数功能有什么不同?分别应用在什么场合?",
+        "answer": "定时功能：对单片机内部机器周期（时钟）计数，计数脉冲由内部时钟提供，定时时间由计数初值和机器周期决定，用于产生定时中断、延时和周期性控制。\n计数功能：对从T0（P3.4）或T1（P3.5）引脚输入的外部脉冲计数，每来一个脉冲计一次数，用于外部事件计数、产品计数、转速/频率测量等。\n两者本质上都是计数器，由TMOD中的C/T位选择计数源（C/T=0为定时，C/T=1为计数），T0、T1都可以分别配置为定时或计数。",
+        "keywords": [
+          "定时",
+          "计数",
+          "内部机器周期",
+          "外部脉冲",
+          "TMOD",
+          "C/T",
+          "T0",
+          "T1"
+        ],
+        "analysis": "本质都是计数器，区别在计数脉冲来源：内部机器周期=定时，外部引脚脉冲=计数。"
+      },
+      {
+        "type": "short",
+        "question": "什么是单片机应用系统?",
+        "answer": "单片机应用系统：以单片机为核心，由硬件系统和软件系统共同组成，能完成特定测量、控制、显示、通信等功能的完整系统。硬件包括单片机最小系统（单片机、电源、时钟、复位电路）以及输入/输出接口、传感器、按键、显示器、驱动和执行部件等；软件包括系统软件和应用软件（监控程序、控制程序等）。",
+        "keywords": [
+          "单片机",
+          "核心",
+          "硬件",
+          "软件",
+          "最小系统",
+          "测量",
+          "控制"
+        ],
+        "analysis": "要点：以单片机为核心 + 硬件（最小系统、接口、外围）+ 软件（系统软件、应用软件）。"
+      },
+      {
+        "type": "short",
+        "question": "机械式按键组成的键盘，应如何消除按键抖动?",
+        "answer": "消除机械按键抖动可采用硬件和软件两种方法：\n1. 硬件消抖：在按键两端并联电容构成RC滤波，或加施密特触发器、双稳态电路、专用消抖芯片等，滤除抖动产生的毛刺。\n2. 软件消抖：检测到按键状态变化后，延时10~20ms再采样确认，若仍保持按下状态才认为按键有效；释放时也延时确认。也可用定时器定时多次采样，连续几次状态一致才确认。\n上述方法可避免一次按键被误判为多次。",
+        "keywords": [
+          "硬件",
+          "软件",
+          "RC滤波",
+          "延时",
+          "10~20ms",
+          "定时器",
+          "多次采样"
+        ],
+        "analysis": "要点：硬件滤波（RC等）+ 软件延时/多次采样。"
+      },
+      {
+        "type": "short",
+        "question": "七段LED静态显示和动态显示在硬件连接上分别具有什么特点?实际设计时应如何选择使用?",
+        "answer": "静态显示：每位数码管有自己独立的段选驱动/锁存器，段选线固定连接，公共端固定接好。显示稳定、亮度高、CPU占用少，但每位都要占用8根段选线（或锁存器），占用I/O口多，适用于显示位数较少的场合。\n动态显示：各位数码管同名段并联共用段选线，各位的公共端（位选线）由I/O口或驱动电路分别控制，分时轮流点亮，利用人眼视觉暂留形成稳定显示。占用I/O口少（8根段选线+n根位选线），但需定时刷新、程序较复杂，亮度受刷新频率和占空比影响，适用于位数较多的场合。\n实际设计：位数少、I/O口充足时选静态；位数多、要节省I/O口时选动态，并加位选驱动和定时刷新。",
+        "keywords": [
+          "静态",
+          "动态",
+          "段选",
+          "位选",
+          "锁存器",
+          "I/O口",
+          "视觉暂留",
+          "刷新"
+        ],
+        "analysis": "要点：静态每位独立段选、占口多但亮度稳定；动态段选共用、位选轮流刷新、省口但需定时刷新。"
+      },
+      {
+        "type": "short",
+        "question": "什么是单片机?它由哪几部分组成?",
+        "answer": "单片机（单片微型计算机，MCU）是将CPU（运算器、控制器、寄存器组等）、存储器（ROM/Flash、RAM）、输入/输出接口（I/O口）、定时器/计数器、中断系统以及实时控制器件等集成在一块半导体芯片上的微型计算机。",
+        "keywords": [
+          "CPU",
+          "存储器",
+          "ROM",
+          "RAM",
+          "I/O口",
+          "定时器",
+          "计数器",
+          "中断系统"
+        ],
+        "analysis": "要点：CPU + 存储器 + I/O + 定时器/计数器 + 中断系统（+实时控制器件）集成在一块芯片上。"
+      },
+      {
+        "type": "short",
+        "question": "什么叫中断?中断有什么特点?",
+        "answer": "中断：CPU正在执行主程序时，由于内部或外部事件（中断源）发出中断请求，CPU暂停当前程序，转去执行相应的中断服务程序；处理完后再返回被中断的程序继续执行，这一过程称为中断。\n特点：①随机性/异步性，中断请求随时可能发生；②实时性，CPU能及时响应和处理；③自动性，硬件自动保存断点、跳转到中断入口，返回时用RETI恢复断点；④可嵌套、有优先级，高优先级中断可打断低优先级中断；⑤提高CPU工作效率，实现分时操作和实时控制。",
+        "keywords": [
+          "暂停",
+          "中断服务程序",
+          "返回",
+          "随机",
+          "实时",
+          "优先级",
+          "嵌套",
+          "RETI"
+        ],
+        "analysis": "要点：暂停主程序→执行中断服务程序→返回；特点：随机、实时、自动、可嵌套/优先级。"
+      }
+    ]
+  },
+  {
+    "name": "单片机系统设计2 · 全部题库（153题）",
+    "questions": [
+      {
+        "type": "single",
+        "question": "下列指令中能能使变量kk高4位不变，低4位清0的是( )。",
+        "options": [
+          "kk=kk&0xf0",
+          "kk=kk&0x0f",
+          "kk=kk|0x0f",
+          "kk=kk|0xf0"
+        ],
+        "answer": "A",
+        "analysis": "保留高4位：&0xf0 把低4位清零。"
+      },
+      {
+        "type": "single",
+        "question": "51系列单片机系统中使用定时/计数器工作于方式1时，可以完成最大计数次数为( )。",
+        "options": [
+          "8192",
+          "2",
+          "65536",
+          "256"
+        ],
+        "answer": "C",
+        "analysis": "方式1为16位计数器，最大计数值 2^16 = 65536。"
+      },
+      {
+        "type": "single",
+        "question": "MCS-51单片机定时/计数器工作( )为2个8位计数器结构。",
+        "options": [
+          "方式2",
+          "方式1",
+          "方式0",
+          "方式3"
+        ],
+        "answer": "D",
+        "analysis": "方式3把 T0 拆成两个8位计数器（TL0 和 TH0），仅 T0 支持。"
+      },
+      {
+        "type": "single",
+        "question": "用51单片机的定时器T1作计数方式，用模式2，则TMOD值为( )。",
+        "options": [
+          "0x20",
+          "0x02",
+          "0x06",
+          "0x60"
+        ],
+        "answer": "D",
+        "analysis": "T1计数方式2：高4位 TMOD = 0x60（C/T=1，M1M0=10）。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机系统中使用非编码式的矩阵键盘时如需要12个按键，则最少需要用单片机   引脚( )个。",
+        "options": [
+          "7",
+          "6",
+          "8",
+          "12"
+        ],
+        "answer": "A",
+        "analysis": "12键用 3×4 矩阵，需 3+4=7 根引脚。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机应用系统中解决直流电机驱动能力问题，可使用( )实现。",
+        "options": [
+          "LS245",
+          "L298",
+          "定时器",
+          "中断系统"
+        ],
+        "answer": "B",
+        "analysis": "L298 是常用直流电机驱动芯片，用于提升驱动能力。"
+      },
+      {
+        "type": "single",
+        "question": "十六进制数( )其可表示为对应的十进制80。",
+        "options": [
+          "0x80",
+          "0x16",
+          "0x51",
+          "0x50"
+        ],
+        "answer": "D",
+        "analysis": "0x50 = 5×16 = 80。"
+      },
+      {
+        "type": "single",
+        "question": "51系列单片机中采用计数器T0完成计数50000次，应选择T0工作于工作方式( )。",
+        "options": [
+          "0",
+          "3",
+          "2",
+          "1"
+        ],
+        "answer": "D",
+        "analysis": "50000 超过8位/13位范围，需用16位方式1。"
+      },
+      {
+        "type": "single",
+        "question": "51系列单片机中定时/计数器T1不能工作于工作方式( )。",
+        "options": [
+          "1",
+          "2",
+          "3",
+          "0"
+        ],
+        "answer": "C",
+        "analysis": "方式3只有 T0 能设置，T1 不能工作在方式3。"
+      },
+      {
+        "type": "single",
+        "question": "用8031的定时器T0工作于方式2时计数100次时，则TL0的初值为( )。",
+        "options": [
+          "256",
+          "100",
+          "65436",
+          "156"
+        ],
+        "answer": "D",
+        "analysis": "方式2初值 = 256 − 100 = 156（0x9C）。"
+      },
+      {
+        "type": "single",
+        "question": "当单片机定时器T0工作在方式1，初值存放在寄存器( )中。",
+        "options": [
+          "TL0和TH0",
+          "TL1",
+          "TH0",
+          "TL0"
+        ],
+        "answer": "A",
+        "analysis": "方式1是16位计数器，初值存放在 TH0 和 TL0。"
+      },
+      {
+        "type": "single",
+        "question": "当单片机定时器T0发出中断请求后，中断响应的条件是( )。",
+        "options": [
+          "IE=0x82",
+          "IE=0x61",
+          "ET0=1",
+          "EX0=1"
+        ],
+        "answer": "A",
+        "analysis": "允许 T0 中断：EA=1，ET0=1，即 IE=0x82。"
+      },
+      {
+        "type": "single",
+        "question": "当单片机定时器T1发出中断请求后，中断响应的条件是( )。",
+        "options": [
+          "IE=0x88",
+          "IE=0x64",
+          "EX1=1",
+          "EA=1"
+        ],
+        "answer": "A",
+        "analysis": "允许 T1 中断：EA=1，ET1=1，即 IE=0x88。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机C语句中，用“char”定义变量最大值为( )。",
+        "options": [
+          "32767",
+          "127",
+          "65535",
+          "255"
+        ],
+        "answer": "B",
+        "analysis": "C51 中 char 为8位有符号字符型，最大 127。"
+      },
+      {
+        "type": "single",
+        "question": "在51系列单片机系统中使用定时/计数器进行计数时，可完成最大计数次数为( )。",
+        "options": [
+          "2",
+          "8192",
+          "65536",
+          "256"
+        ],
+        "answer": "C",
+        "analysis": "16位计数器最大计数值 2^16 = 65536。"
+      },
+      {
+        "type": "single",
+        "question": "二进制数01001000其对应的十六进制可表示为( )。",
+        "options": [
+          "0x32",
+          "0x48",
+          "0x80",
+          "0x30"
+        ],
+        "answer": "B",
+        "analysis": "0100 1000 = 0x48。"
+      },
+      {
+        "type": "single",
+        "question": "二进制数00110010其对应的十六进制可表示为( )。",
+        "options": [
+          "0x80",
+          "0x32",
+          "0x190",
+          "0x50"
+        ],
+        "answer": "B",
+        "analysis": "0011 0010 = 0x32。"
+      },
+      {
+        "type": "single",
+        "question": "下列指令中能能使变量a低4位不变，高4位置1的是( )。",
+        "options": [
+          "a=a&0xf0",
+          "a=a|0x0f",
+          "a=a&0x0f",
+          "a=a|0xf0"
+        ],
+        "answer": "D",
+        "analysis": "a|0xf0：低4位不变，高4位置1（原选项漏写 0，已补全）。"
+      },
+      {
+        "type": "single",
+        "question": "单片机应用程序一般存放在( )中。",
+        "options": [
+          "寄存器",
+          "ROM",
+          "CPU",
+          "RAM"
+        ],
+        "answer": "B",
+        "analysis": "程序一般固存在 ROM/Flash 中。"
+      },
+      {
+        "type": "single",
+        "question": "二进制数01000000其对应的十六进制可表示为( )。",
+        "options": [
+          "0x40",
+          "0x12",
+          "0x80",
+          "0x28"
+        ],
+        "answer": "A",
+        "analysis": "0100 0000 = 0x40。"
+      },
+      {
+        "type": "single",
+        "question": "MCS-51单片机各中断允许的设定是利用寄存器( )。",
+        "options": [
+          "TMOD",
+          "IP",
+          "SCON",
+          "IE"
+        ],
+        "answer": "D",
+        "analysis": "IE 为中断允许寄存器。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机C语句中，用“int”定义数据表示的范围为( )。",
+        "options": [
+          "0~255",
+          "-128~127",
+          "-32768~32767",
+          "0~65535"
+        ],
+        "answer": "C",
+        "analysis": "C51 int 为16位有符号整型：−32768～32767。"
+      },
+      {
+        "type": "single",
+        "question": "MCS-51单片机各中断源的优先级别设定是利用寄存器( )。",
+        "options": [
+          "IP",
+          "SCON",
+          "TMOD",
+          "PCON"
+        ],
+        "answer": "A",
+        "analysis": "IP 为中断优先级寄存器。"
+      },
+      {
+        "type": "single",
+        "question": "十六进制数0x50其对应的十进制可表示为( )。",
+        "options": [
+          "32",
+          "100",
+          "80",
+          "50"
+        ],
+        "answer": "C",
+        "analysis": "0x50 = 80。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机C语句中，用“unsigned  int”定义数据表示的范围为( )。",
+        "options": [
+          "-128~127",
+          "0~65535",
+          "0~255",
+          "-32768~32767"
+        ],
+        "answer": "B",
+        "analysis": "unsigned int 为16位无符号：0～65535。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机系统中使用非编码式的矩阵键盘时如需要16个按键，则最少需要用单片机引脚( )个。",
+        "options": [
+          "16",
+          "10",
+          "6",
+          "8"
+        ],
+        "answer": "D",
+        "analysis": "16键用4×4矩阵，需4+4=8根引脚。"
+      },
+      {
+        "type": "single",
+        "question": "51系列单片机中定时/计数器T1中断信号为高优先级的指令为( )。",
+        "options": [
+          "PT1=1",
+          "PT0=1",
+          "PX1=1",
+          "PX0=1"
+        ],
+        "answer": "A",
+        "analysis": "PT1=1 将 T1 中断设为高优先级。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机系统中使用非编码式的矩阵键盘时如需要13个按键，则最少需要用单片机引脚( )个。",
+        "options": [
+          "9",
+          "7",
+          "8",
+          "13"
+        ],
+        "answer": "C",
+        "analysis": "13键至少要4+4=8根引脚（3×4只能12键）。"
+      },
+      {
+        "type": "single",
+        "question": "单片机STC89C52的XTAL1和XTAL2引脚是( )引脚。",
+        "options": [
+          "外接晶振",
+          "外接中断",
+          "外接串行口",
+          "外接定时器"
+        ],
+        "answer": "A",
+        "analysis": "XTAL1、XTAL2 外接晶振。"
+      },
+      {
+        "type": "single",
+        "question": "单片机RST引脚外接的是( )电路。",
+        "options": [
+          "中断",
+          "显示",
+          "复位",
+          "时钟"
+        ],
+        "answer": "C",
+        "analysis": "RST 外接复位电路。"
+      },
+      {
+        "type": "single",
+        "question": "下列指令中不能让变量kk的值由2变为4的是( )。",
+        "options": [
+          "kk=(kk+1)*2",
+          "kk=kk+2",
+          "kk+=2",
+          "kk=kk*2"
+        ],
+        "answer": "A",
+        "analysis": "平台判分答案为 A；原卷选项 C 写作 kk=+2 应为 kk+=2 的笔误，修正后 C 能使 2 变 4。"
+      },
+      {
+        "type": "single",
+        "question": "单片机P3.2引脚可外接( )信号。",
+        "options": [
+          "定时",
+          "计数脉冲",
+          "中断",
+          "时钟"
+        ],
+        "answer": "C",
+        "analysis": "P3.2 是 INT0，可接外部中断信号。"
+      },
+      {
+        "type": "single",
+        "question": "单片机RST引脚外接的是( )电路。",
+        "options": [
+          "中断",
+          "显示",
+          "时钟",
+          "复位"
+        ],
+        "answer": "D",
+        "analysis": "RST 外接复位电路。"
+      },
+      {
+        "type": "single",
+        "question": "MCS-51单片机采用fosc=12MHz的晶振，则系统的机器周期为( )μS。",
+        "options": [
+          "2",
+          "12",
+          "1000",
+          "1"
+        ],
+        "answer": "D",
+        "analysis": "机器周期 = 12 / fosc = 12 / 12MHz = 1μs；原试卷错选 B。"
+      },
+      {
+        "type": "single",
+        "question": "已知1只共阳极数码管显示器，其中a笔段为字形代码的最低位，若需显示数字2，它的字形代码应为( )。",
+        "options": [
+          "0x99",
+          "0xa4",
+          "0xb0",
+          "0xf9"
+        ],
+        "answer": "B",
+        "analysis": "共阳极2（a,b,d,e,g亮）低有效：~0x5B = 0xA4。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机系统中使用按钮开关时为保证可靠性常采用软件( )方式实现去抖的。",
+        "options": [
+          "查询",
+          "看门狗",
+          "延时",
+          "中断"
+        ],
+        "answer": "C",
+        "analysis": "软件去抖常用延时10~20ms再确认。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机系统中使用非编码式的矩阵键盘时如需要15个按键，则最少需要用单片机引脚( )个。",
+        "options": [
+          "8",
+          "12",
+          "6",
+          "7"
+        ],
+        "answer": "A",
+        "analysis": "15键用 3×5 或4×4，需 3+5=8 根引脚。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机应用系统仿真过程中，能将程序导入单片机进行系统软硬件仿真的是软件( )。",
+        "options": [
+          "word",
+          "portel",
+          "keil C",
+          "proteus"
+        ],
+        "answer": "D",
+        "analysis": "Proteus 用于单片机系统软硬件仿真。"
+      },
+      {
+        "type": "single",
+        "question": "MCS-51单片机定时/计数器T1产生的中断信号为( )。",
+        "options": [
+          "TR1",
+          "TF1",
+          "TF0",
+          "TR0"
+        ],
+        "answer": "B",
+        "analysis": "T1 溢出标志为 TF1。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机C语句中，用“unsigned char”定义数据表示的范围为( )。",
+        "options": [
+          "0~255",
+          "-32768~32767",
+          "0~65535",
+          "-128~127"
+        ],
+        "answer": "A",
+        "analysis": "unsigned char 为8位无符号：0～255。"
+      },
+      {
+        "type": "single",
+        "question": "单片机8051的XTAL1和XTAL2引脚是( )引脚。",
+        "options": [
+          "外接定时器",
+          "外接串行口",
+          "外接晶振",
+          "外接中断"
+        ],
+        "answer": "C",
+        "analysis": "XTAL1、XTAL2 接晶振。"
+      },
+      {
+        "type": "single",
+        "question": "已知1只共阴极数码管显示器，其中a笔段为字形代码的最低位，若需显示数字5，它的字形代码应为( )。",
+        "options": [
+          "0x3f",
+          "0x6d",
+          "0x07",
+          "0x82"
+        ],
+        "answer": "B",
+        "analysis": "共阴极5：a,c,d,f,g亮 = 0x6D。"
+      },
+      {
+        "type": "single",
+        "question": "下列指令中能能使变量num低4位不变，高4位置1的是( )。",
+        "options": [
+          "num=num|0xf0",
+          "num=num&0xf0",
+          "num=num&0x0f",
+          "num=num|0x0f"
+        ],
+        "answer": "A",
+        "analysis": "num|0xf0 低4位不变，高4位置1。"
+      },
+      {
+        "type": "single",
+        "question": "能设置外部中断信号INT1的中断触发方式为跳变触发的指令是( )。",
+        "options": [
+          "EX1=1",
+          "EA=1",
+          "ET1=1",
+          "IT1=1"
+        ],
+        "answer": "D",
+        "analysis": "IT1=1 设置外部中断1为下降沿触发；题图中为 INT1。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机系统中将外部中断INT1信号引入单片机，应通过单片机引脚( )引入。",
+        "options": [
+          "P3.2",
+          "P3.4",
+          "P3.3",
+          "P3.5"
+        ],
+        "answer": "C",
+        "analysis": "INT1 接 P3.3（INT0 为 P3.2）。"
+      },
+      {
+        "type": "single",
+        "question": "已知1只共阴极数码管显示器，其中a笔段为字形代码的最低位，若需显示数字1，它的字形代码应为( )。",
+        "options": [
+          "0x06",
+          "0x3F",
+          "0xF9",
+          "0x30"
+        ],
+        "answer": "A",
+        "analysis": "共阴极1：b,c亮 = 0x06。"
+      },
+      {
+        "type": "single",
+        "question": "已知1只共阴极数码管显示器，其中a笔段为字形代码的最低位，若需显示数字6，它的字形代码应为( )。",
+        "options": [
+          "0x7d",
+          "0x07",
+          "0x6d",
+          "0x06"
+        ],
+        "answer": "A",
+        "analysis": "共阴极6：a,c,d,e,f,g亮 = 0x7D。"
+      },
+      {
+        "type": "single",
+        "question": "在单片机C语句中，用类型( )定义数据表示的范围为0~255。",
+        "options": [
+          "unsigned char",
+          "int",
+          "char",
+          "unsigned int"
+        ],
+        "answer": "A",
+        "analysis": "unsigned char 范围 0～255。"
+      },
+      {
+        "type": "single",
+        "question": "单片机最小系统中可以不需要的电路为( )。",
+        "options": [
+          "复位电路",
+          "时钟电路",
+          "数码管显示电路",
+          "单片机"
+        ],
+        "answer": "C",
+        "analysis": "最小系统不需要数码管显示电路。"
+      },
+      {
+        "type": "single",
+        "question": "已知共阴极数码管显示器，其中a笔段为字形代码的最低位，若需显示数字2，它的字形代码应为( )。",
+        "options": [
+          "0x4f",
+          "0x06",
+          "0xf9",
+          "0x5b"
+        ],
+        "answer": "D",
+        "analysis": "共阴极2：a,b,d,e,g亮 = 0x5B。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机系统可以没有复位电路。( )",
+        "answer": "错",
+        "analysis": "单片机需复位电路才能从确定状态开始运行。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机的两个定时/计数器只能实现计数功能。( )",
+        "answer": "错",
+        "analysis": "T0/T1 既能定时也能计数。"
+      },
+      {
+        "type": "judge",
+        "question": "51单片机的串行口通信方式为全双工异步通信方式。( )",
+        "answer": "对",
+        "analysis": "51 的 UART 为全双工异步串行通信。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机程序存储器存放的必须是*.C的源程序。( )",
+        "answer": "错",
+        "analysis": "程序存储器存的是机器码（.hex 等），不是 C 源程序。"
+      },
+      {
+        "type": "judge",
+        "question": "在51系列单片机中指令“int max”定义的变量max为16位的整型变量。( )",
+        "answer": "对",
+        "analysis": "C51 中 int 是16位有符号整型。"
+      },
+      {
+        "type": "judge",
+        "question": "二进制数0010101化成十进制数为15。( )",
+        "answer": "错",
+        "analysis": "0010101₂ = 21。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机的定时/计数器T0工作在方式2时，TH0与TL0的初值相同。( )",
+        "answer": "对",
+        "analysis": "方式2为8位自动重装，TH0 与 TL0 初值相同。"
+      },
+      {
+        "type": "judge",
+        "question": "51系列单片机中定时/计数器T1的中断源为TF0。( )",
+        "answer": "错",
+        "analysis": "T1 的中断标志是 TF1，不是 TF0。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机系统中需要4个按键时，最好选择独立式键盘结构形式。( )",
+        "answer": "对",
+        "analysis": "按键较少时用独立式简单方便。"
+      },
+      {
+        "type": "judge",
+        "question": "在51系列单片机中指令“char time”定义的变量time为8位的字符型变量。( )",
+        "answer": "对",
+        "analysis": "char 为8位字符型（有符号）。"
+      },
+      {
+        "type": "judge",
+        "question": "对于分支结构的程序总可能有一部分程序段不会被执行。( )",
+        "answer": "对",
+        "analysis": "分支结构按条件执行，必有一部分分支不执行。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机的P0口作为I/O口使用时必需外接上拉电阻。( )",
+        "answer": "对",
+        "analysis": "P0 作通用 I/O 时为开漏输出，需要外接上拉电阻。"
+      },
+      {
+        "type": "judge",
+        "question": "数码管的位数只有1位时应采用动态显示控制方式。( )",
+        "answer": "错",
+        "analysis": "1位数码管用静态显示即可，动态显示多用于多位数码管。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机的P0口作为I/O口使用时需接上拉电阻。( )",
+        "answer": "对",
+        "analysis": "P0 作为 I/O 口需外接上拉电阻。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机的复位有上电自动复位和按钮手动复位两种。( )",
+        "answer": "对",
+        "analysis": "复位方式有上电自动复位和按键手动复位等。"
+      },
+      {
+        "type": "judge",
+        "question": "主函数不可以被其它函数调用。( )",
+        "answer": "对",
+        "analysis": "main 由启动代码调用，一般不作为普通函数被其他函数调用。"
+      },
+      {
+        "type": "judge",
+        "question": "在51系列单片机中指令“int count”定义的变量count为16位的整型变量。( )",
+        "answer": "对",
+        "analysis": "C51 中 int 是16位整型。"
+      },
+      {
+        "type": "judge",
+        "question": "51单片机可以直接识别所有类型的传感器输出的信号。( )",
+        "answer": "错",
+        "analysis": "51 只能直接处理数字信号，模拟量需 A/D 转换等。"
+      },
+      {
+        "type": "judge",
+        "question": "二进制数01010110转化成十六进制数为0x56。( )",
+        "answer": "对",
+        "analysis": "0101 0110 = 0x56。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机系统中需要9个按键时，必需选择矩阵式键盘结构形式。( )",
+        "answer": "错",
+        "analysis": "9键可用独立式也可用矩阵式，并非必须矩阵式。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机系统必须有上电自动复位方式系统才能正常工作。( )",
+        "answer": "错",
+        "analysis": "可有按键手动复位等方式，上电自动复位不是唯一。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机系统中需要8个按键时，必需选择独立式键盘结构形式。( )",
+        "answer": "错",
+        "analysis": "8键可用独立式也可用矩阵式，并非必须独立式。"
+      },
+      {
+        "type": "judge",
+        "question": "中断可以提高CPU的工作效率。( )",
+        "answer": "对",
+        "analysis": "中断使 CPU 不必循环查询，能提高效率。"
+      },
+      {
+        "type": "judge",
+        "question": "51系列单片机有2个外部中断源。( )",
+        "answer": "对",
+        "analysis": "51 有 INT0、INT1 两个外部中断源。"
+      },
+      {
+        "type": "judge",
+        "question": "功耗大是液晶显示器的缺点之一。( )",
+        "answer": "错",
+        "analysis": "LCD 功耗低，功耗大不是其缺点。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机的晶振频率越高，其指令执行速度越快。( )",
+        "answer": "对",
+        "analysis": "同型号单片机，晶振频率越高，指令执行越快。"
+      },
+      {
+        "type": "judge",
+        "question": "在51系列单片机中指令“char num”定义的变量num为16位的实数型变量。( )",
+        "answer": "错",
+        "analysis": "char 是8位字符型，不是16位实数型。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机系统必须有按键复位电路系统才能正常工作。( )",
+        "answer": "错",
+        "analysis": "复位方式可有上电自动复位，不一定需要按键复位。"
+      },
+      {
+        "type": "judge",
+        "question": "二进制数01000101化成十六进制数为0x45。( )",
+        "answer": "对",
+        "analysis": "0100 0101 = 0x45。"
+      },
+      {
+        "type": "judge",
+        "question": "二进制数01000110化成十进制数为46。( )",
+        "answer": "错",
+        "analysis": "0100 0110₂ = 70，不是 46。"
+      },
+      {
+        "type": "judge",
+        "question": "在51系列单片机中指令“bit bz”定义的变量bz为8位的字符型变量。( )",
+        "answer": "错",
+        "analysis": "bit 是1位位变量，不是8位字符型。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机系统中时钟频率fosc越高，CPU执行越慢。( )",
+        "answer": "错",
+        "analysis": "时钟频率越高，执行越快。"
+      },
+      {
+        "type": "judge",
+        "question": "51系列单片机只有2个中断源。( )",
+        "answer": "错",
+        "analysis": "51 有5个中断源（2外部+2定时+1串口）。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机的外部中断信号可以从P2口输入。( )",
+        "answer": "错",
+        "analysis": "外部中断从 P3.2/P3.3 输入，不在 P2 口。"
+      },
+      {
+        "type": "judge",
+        "question": "51系列单片机中定时/计数器T1的中断源为INT1。( )",
+        "answer": "错",
+        "analysis": "T1 中断源是 TF1（定时器1溢出标志），不是 INT1。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机应用系统的开发实际上就是程序设计。( )",
+        "answer": "错",
+        "analysis": "系统开发包括硬件设计与软件设计。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机的晶振频率越高，其运算速度越快。( )",
+        "answer": "对",
+        "analysis": "晶振频率越高，运算速度越快。"
+      },
+      {
+        "type": "judge",
+        "question": "51单片机只能直接识别输出为数字式的传感器信号。( )",
+        "answer": "对",
+        "analysis": "51 引脚只能直接识别数字式信号。"
+      },
+      {
+        "type": "judge",
+        "question": "对于循环结构的程序可能有一部分程序段不被执行。( )",
+        "answer": "对",
+        "analysis": "循环条件可能一开始就不满足，循环体可能一次也不执行。"
+      },
+      {
+        "type": "judge",
+        "question": "在进行单片机系统设计时包括硬件系统和软件系统设计两部分。( )",
+        "answer": "对",
+        "analysis": "单片机系统设计包括硬件系统和软件系统两部分。"
+      },
+      {
+        "type": "judge",
+        "question": "单片机的主频越高，其运算速度越快。( )",
+        "answer": "对",
+        "analysis": "主频越高，运算速度越快。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机的P3口具有第二功能。( )",
+        "answer": "对",
+        "analysis": "P3 口具有第二功能。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机的定时/计数器T1不能实现计数功能。( )",
+        "answer": "错",
+        "analysis": "T1 也能配置为计数器。"
+      },
+      {
+        "type": "judge",
+        "question": "MCS-51单片机的两个定时/计数器中T0为定时功能，T1为计数功能。( )",
+        "answer": "错",
+        "analysis": "T0、T1 都可独立配置为定时或计数，并非固定分工。"
+      },
+      {
+        "type": "judge",
+        "question": "二进制数1010111化成十进制数为67。( )",
+        "answer": "错",
+        "analysis": "1010111₂ = 87，不是 67。"
+      },
+      {
+        "type": "fill",
+        "question": "51系列单片机的外部中断信号INT0从单片机引脚_______接入。",
+        "answer": "P3.2",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "STC89C52单片机引脚直接能识别的是____式的传感器信号。",
+        "answer": "数字|数字式",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "已知1只共阴极数码管显示器，其中a笔段为字形代码的最低位，若需显示数字0，它的字形代码应为0x____。",
+        "answer": "3F",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "MCS-51单片机的P ____ 口作为通用的I/O端口功能时，必须外接上拉电阻。",
+        "answer": "0|P0",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "在51系列单片机应用系统设计中当按键数量较多时为了节省单片机I/O口最好采用____式结构的键盘。",
+        "answer": "矩阵",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "将CPU、____、I/O口和实时控制器件集成在一个芯片上称为单片微型计算机，简称单片机。",
+        "answer": "存储器",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "已知有一只数码管显示器其公共端接低电平时才能显示字符，则说明该数码管为共____数码管。",
+        "answer": "阴|阴极",
+        "analysis": "公共端接低电平→共阴极数码管。"
+      },
+      {
+        "type": "fill",
+        "question": "单片机应用系统中常用的显示器件有显示运行状态的发光二极管、显示数值大小数码管的和可显示图形的____显示器。",
+        "answer": "LCD|液晶",
+        "analysis": "LCD 液晶显示器，前后文已给出 LCD。"
+      },
+      {
+        "type": "fill",
+        "question": "单片机应用系统中常用的显示器件有显示运行状态的发光二极管、显示数值大小的____和可显示图形的LCD显示器。",
+        "answer": "数码管",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "在51系列单片机应用系统设计中为为保证可靠性常采用去抖动措施是用软件____方式实现。",
+        "answer": "延时|软件延时",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "单片机具有价格低、功能强、功耗____等特点。",
+        "answer": "低",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "单片机最小系统由单片机、电源电路、____和复位电路组成。",
+        "answer": "时钟电路|时钟",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "将十进制数30转换为对应的十六进制数可表示为0x____。",
+        "answer": "1E",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "51系列单片机中定时/计数器的工作方式1为 ____ 位计数器结构。",
+        "answer": "16",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "51系列单片机中要响应外部中断源INT0对应的中断服务函数应将对应的源允许EX0应设置为 ____",
+        "answer": "1",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "51单片机的P ____ 口只有I/O功能。",
+        "answer": "1|P1",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "51系列单片机的定时/计数器T0作为计数器时外部计数脉冲信号从单片机引脚_____接入。",
+        "answer": "P3.4",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "将十进制数100转换为对应的十六进制数可表示为0x ____",
+        "answer": "64",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "单片机最小系统由单片机、电源电路、____和时钟电路组成。",
+        "answer": "复位电路|复位",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "51系列单片机最小系统中____电路主要是让单片机从主函数的第一条语句开始执行。",
+        "answer": "复位",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "在51系列单片机应用系统设计中当显示数据位数较多时为了节省单片机I/O口最好采用____数码管连接方式。",
+        "answer": "动态",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "51系列单片机中要响应外部中断源INT1对应的中断服务函数应将对应的源允许EX1应设置为 ____",
+        "answer": "1",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "将十进制数50转换为对应的十六进制数可表示为0x ____",
+        "answer": "32",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "在矩阵键盘中常用的两种键位的识别方法为行扫描法和____法。",
+        "answer": "线反转|线反转法",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "将十进制数20转换为对应的十六进制数可表示为0x ____",
+        "answer": "14",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "51系列单片机在多个中断源中要改变自然排队顺序可使用寄存器____实现。",
+        "answer": "IP",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "551系列单片机中定时/计数器的工作方式1为 ____ 位计数器结构。",
+        "answer": "16",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "将____、存储器、I/O口和实时控制器件集成在一个芯片上称为单片微型计算机，简称单片机。",
+        "answer": "CPU",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "定义的变量为“unsigned int”的数据类型时其取值范围为 ________。",
+        "answer": "0~65535",
+        "analysis": "unsigned int 是16位无符号整型：0~65535。"
+      },
+      {
+        "type": "fill",
+        "question": "已知一只共阳极数码管显示器，其中a笔段为字形代码的最低位，若需显示数字3，它的字形代码应为0x____。",
+        "answer": "B0",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "将CPU、存储器、I/O口和____集成在一个芯片上称为单片微型计算机，简称单片机。",
+        "answer": "实时控制器件",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "51系列单片机中定时/计数器的工作方式0为 ____ 位计数器结构。",
+        "answer": "13",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "单片机在进行应用系统设计时如要将*.hex目标程序下载到单片机的程序存储器中，可使用____实现。",
+        "answer": "编程器|下载器|下载软件|烧录器",
+        "analysis": "用编程器/下载器把 .hex 目标程序烧写到程序存储器。"
+      },
+      {
+        "type": "fill",
+        "question": "在单片机应用系统中当按键只需要两个，则最好采用____式键盘结构。",
+        "answer": "独立",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "已知一只共阳极数码管显示器，其中a笔段为字形代码的最低位，若需显示数字7，它的字形代码应为0x____。",
+        "answer": "F8",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "单片机最小系统由____、电源电路、时钟电路和复位电路组成。",
+        "answer": "单片机",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "在矩阵键盘中常用的两种键位的识别方法为____法和线反转法。",
+        "answer": "行扫描|行扫描法",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "单片机在进行应用系统设计时包括硬件设计和____设计。",
+        "answer": "软件",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "51系列单片机的定时/计数器T1作为计数器时外部计数脉冲信号从引脚_______接入。",
+        "answer": "P3.5",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "A51系列单片机中定时/计数器的工作方式2为 ____ 位计数器结构。",
+        "answer": "8",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "单片机在进行应用系统设计时包括____设计和软件设计。",
+        "answer": "硬件",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "将十进制数80转换为对应的十六进制数可表示为0x ____",
+        "answer": "50",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "T89S51单片机中外部中断有 ____ 个。",
+        "answer": "2|两个|两",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "MCS-51单片机的P0口作为通用的I/O端口功能时，必须外接____电阻。",
+        "answer": "上拉",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "已知一只共阳极数码管显示器，其中a笔段为字形代码的最低位，若需显示数字5，它的字形代码应为0x ____",
+        "answer": "92",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "在51系列单片机中定时/计数器的工作方式 ____ 为16位计数器结构。",
+        "answer": "1",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "当51系列单片机的复位引脚RST为____(高/低)电平时才能使单片机复位。",
+        "answer": "高|高电平",
+        "analysis": "51 单片机 RST 高电平有效，持续足够时间后复位。"
+      },
+      {
+        "type": "fill",
+        "question": "将CPU、存储器、I/O口和实时控制器件集成在一个芯片上称为单片微型计算机，简称____。",
+        "answer": "单片机",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "当51系列单片机的复位引脚RST为24个以上振荡周期的高电平时才能使单片机____。",
+        "answer": "复位",
+        "analysis": ""
+      },
+      {
+        "type": "fill",
+        "question": "1系列单片机中要响应定时器T1对应的中断应将对应的源允许位____应设置为1。",
+        "answer": "ET1",
+        "analysis": ""
+      },
+      {
+        "type": "short",
+        "question": "独立式按键和矩阵式按键分别具有什么特点?各适用于什么场合?",
+        "answer": "独立式按键：每个按键各占一根I/O口线，各键相互独立，电路简单、程序简单，但占用I/O口多，适用于按键数量较少的场合（如4个以内）。\n矩阵式按键：按键按行、列排列，行线和列线分别接I/O口，通过行扫描法或线反转法识别，占用I/O口少（m×n个键仅需m+n根线），但电路和程序较复杂，适用于按键数量较多的场合。",
+        "keywords": [
+          "独立式",
+          "矩阵式",
+          "I/O",
+          "行扫描",
+          "线反转",
+          "数量少",
+          "数量多"
+        ],
+        "analysis": "要点：独立式一线一键、简单费口；矩阵式行列共享、省口但要扫描/反转。"
+      },
+      {
+        "type": "short",
+        "question": "51单片机P3口的第二功能分别是什么?",
+        "answer": "P3口第二功能：\nP3.0：RXD（串行口输入）\nP3.1：TXD（串行口输出）\nP3.2：INT0（外部中断0输入，低电平有效）\nP3.3：INT1（外部中断1输入，低电平有效）\nP3.4：T0（定时/计数器0外部计数脉冲输入）\nP3.5：T1（定时/计数器1外部计数脉冲输入）\nP3.6：WR（外部数据存储器写选通，低电平有效）\nP3.7：RD（外部数据存储器读选通，低电平有效）",
+        "keywords": [
+          "RXD",
+          "TXD",
+          "INT0",
+          "INT1",
+          "T0",
+          "T1",
+          "WR",
+          "RD"
+        ],
+        "analysis": "口诀：RXD/TXD、INT0/INT1、T0/T1、WR/RD。"
+      },
+      {
+        "type": "short",
+        "question": "51单片机定时/计数器的定时功能和计数功能有什么不同?分别应用在什么场合?",
+        "answer": "定时功能：对单片机内部机器周期（时钟）计数，计数脉冲由内部时钟提供，定时时间由计数初值和机器周期决定，用于产生定时中断、延时和周期性控制。\n计数功能：对从T0（P3.4）或T1（P3.5）引脚输入的外部脉冲计数，每来一个脉冲计一次数，用于外部事件计数、产品计数、转速/频率测量等。\n两者本质上都是计数器，由TMOD中的C/T位选择计数源（C/T=0为定时，C/T=1为计数），T0、T1都可以分别配置为定时或计数。",
+        "keywords": [
+          "定时",
+          "计数",
+          "内部机器周期",
+          "外部脉冲",
+          "TMOD",
+          "C/T",
+          "T0",
+          "T1"
+        ],
+        "analysis": "本质都是计数器，区别在计数脉冲来源：内部机器周期=定时，外部引脚脉冲=计数。"
+      },
+      {
+        "type": "short",
+        "question": "什么是单片机应用系统?",
+        "answer": "单片机应用系统：以单片机为核心，由硬件系统和软件系统共同组成，能完成特定测量、控制、显示、通信等功能的完整系统。硬件包括单片机最小系统（单片机、电源、时钟、复位电路）以及输入/输出接口、传感器、按键、显示器、驱动和执行部件等；软件包括系统软件和应用软件（监控程序、控制程序等）。",
+        "keywords": [
+          "单片机",
+          "核心",
+          "硬件",
+          "软件",
+          "最小系统",
+          "测量",
+          "控制"
+        ],
+        "analysis": "要点：以单片机为核心 + 硬件（最小系统、接口、外围）+ 软件（系统软件、应用软件）。"
+      },
+      {
+        "type": "short",
+        "question": "机械式按键组成的键盘，应如何消除按键抖动?",
+        "answer": "消除机械按键抖动可采用硬件和软件两种方法：\n1. 硬件消抖：在按键两端并联电容构成RC滤波，或加施密特触发器、双稳态电路、专用消抖芯片等，滤除抖动产生的毛刺。\n2. 软件消抖：检测到按键状态变化后，延时10~20ms再采样确认，若仍保持按下状态才认为按键有效；释放时也延时确认。也可用定时器定时多次采样，连续几次状态一致才确认。\n上述方法可避免一次按键被误判为多次。",
+        "keywords": [
+          "硬件",
+          "软件",
+          "RC滤波",
+          "延时",
+          "10~20ms",
+          "定时器",
+          "多次采样"
+        ],
+        "analysis": "要点：硬件滤波（RC等）+ 软件延时/多次采样。"
+      },
+      {
+        "type": "short",
+        "question": "七段LED静态显示和动态显示在硬件连接上分别具有什么特点?实际设计时应如何选择使用?",
+        "answer": "静态显示：每位数码管有自己独立的段选驱动/锁存器，段选线固定连接，公共端固定接好。显示稳定、亮度高、CPU占用少，但每位都要占用8根段选线（或锁存器），占用I/O口多，适用于显示位数较少的场合。\n动态显示：各位数码管同名段并联共用段选线，各位的公共端（位选线）由I/O口或驱动电路分别控制，分时轮流点亮，利用人眼视觉暂留形成稳定显示。占用I/O口少（8根段选线+n根位选线），但需定时刷新、程序较复杂，亮度受刷新频率和占空比影响，适用于位数较多的场合。\n实际设计：位数少、I/O口充足时选静态；位数多、要节省I/O口时选动态，并加位选驱动和定时刷新。",
+        "keywords": [
+          "静态",
+          "动态",
+          "段选",
+          "位选",
+          "锁存器",
+          "I/O口",
+          "视觉暂留",
+          "刷新"
+        ],
+        "analysis": "要点：静态每位独立段选、占口多但亮度稳定；动态段选共用、位选轮流刷新、省口但需定时刷新。"
+      },
+      {
+        "type": "short",
+        "question": "什么是单片机?它由哪几部分组成?",
+        "answer": "单片机（单片微型计算机，MCU）是将CPU（运算器、控制器、寄存器组等）、存储器（ROM/Flash、RAM）、输入/输出接口（I/O口）、定时器/计数器、中断系统以及实时控制器件等集成在一块半导体芯片上的微型计算机。",
+        "keywords": [
+          "CPU",
+          "存储器",
+          "ROM",
+          "RAM",
+          "I/O口",
+          "定时器",
+          "计数器",
+          "中断系统"
+        ],
+        "analysis": "要点：CPU + 存储器 + I/O + 定时器/计数器 + 中断系统（+实时控制器件）集成在一块芯片上。"
+      },
+      {
+        "type": "short",
+        "question": "什么叫中断?中断有什么特点?",
+        "answer": "中断：CPU正在执行主程序时，由于内部或外部事件（中断源）发出中断请求，CPU暂停当前程序，转去执行相应的中断服务程序；处理完后再返回被中断的程序继续执行，这一过程称为中断。\n特点：①随机性/异步性，中断请求随时可能发生；②实时性，CPU能及时响应和处理；③自动性，硬件自动保存断点、跳转到中断入口，返回时用RETI恢复断点；④可嵌套、有优先级，高优先级中断可打断低优先级中断；⑤提高CPU工作效率，实现分时操作和实时控制。",
+        "keywords": [
+          "暂停",
+          "中断服务程序",
+          "返回",
+          "随机",
+          "实时",
+          "优先级",
+          "嵌套",
+          "RETI"
+        ],
+        "analysis": "要点：暂停主程序→执行中断服务程序→返回；特点：随机、实时、自动、可嵌套/优先级。"
+      }
+    ]
+  }
+]
+</script>
+<script>
+/* ============ 基础工具 ============ */
+const TYPE_LABEL = { single:'单选', multi:'多选', judge:'判断', fill:'填空', short:'简答' };
+const TYPE_ORDER = ['single','multi','judge','fill','short'];
+const LS_KEY = 'tiku_app_v1';
+const $app = document.getElementById('app');
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function hashStr(s){
+  let h = 5381;
+  for(let i=0;i<s.length;i++){ h = ((h<<5)+h+s.charCodeAt(i))>>>0; }
+  return h.toString(36);
+}
+function fmtTime(ms){
+  const s = Math.max(0, Math.round(ms/1000));
+  return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+}
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+let toastTimer = null;
+function toast(msg){
+  let el = document.getElementById('toast');
+  if(!el){
+    el = document.createElement('div'); el.id = 'toast'; el.className = 'toast';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+/* ============ 存储 ============ */
+let DB = loadDB();
+function loadDB(){
+  try{
+    const d = JSON.parse(localStorage.getItem(LS_KEY));
+    if(d && d.banks && typeof d.banks === 'object') return d;
+  }catch(e){}
+  return { banks:{}, currentId:null, wrong:{}, stats:{} };
+}
+function saveDB(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }catch(e){ console.warn('保存失败', e); }
+}
+function curBank(){
+  if(!DB.currentId) return null;
+  return DB.banks[DB.currentId] || null;
+}
+function saveBank(bank){
+  const name = (bank.name || '未命名题库').trim();
+  const questions = bank.questions;
+  const existing = Object.values(DB.banks).find(b => b.name === name);
+  const id = existing ? existing.id : ('b' + hashStr(name + '|' + questions.length + '|' + questions.map(q=>q.question + q.answer).join('|')));
+  DB.banks[id] = { id, name, questions, createdAt: Date.now() };
+  DB.currentId = id;
+  if(!DB.wrong[id]) DB.wrong[id] = {};
+  if(!DB.stats[id]) DB.stats[id] = { answered:0, correct:0 };
+  saveDB();
+  return id;
+}
+function switchBank(id){
+  if(!DB.banks[id]) return;
+  DB.currentId = id;
+  state.config.types = [];
+  state.view = 'home';
+  saveDB();
+  render();
+}
+function deleteBank(id){
+  if(!DB.banks[id]) return;
+  if(!confirm('删除题库「' + DB.banks[id].name + '」？该题库的错题本和统计也会一起清除。')) return;
+  delete DB.banks[id];
+  delete DB.wrong[id];
+  delete DB.stats[id];
+  if(DB.currentId === id){
+    DB.currentId = Object.keys(DB.banks)[0] || null;
+  }
+  state.view = 'home';
+  saveDB();
+  render();
+}
+
+/* ============ 标准化 / 解析 ============ */
+function stripOptionPrefix(s){
+  return String(s == null ? '' : s).replace(/^\s*[A-HＡ-Ｈ]\s*[.、．:：)）]\s*/, '').trim();
+}
+function parseTypeTag(tag){
+  const s = String(tag == null ? '' : tag).toLowerCase();
+  if(!s) return '';
+  if(/多选|multiple|multi|choices/.test(s)) return 'multi';
+  if(/判断|judge|true.?false|tf/.test(s)) return 'judge';
+  if(/填空|fill/.test(s)) return 'fill';
+  if(/简答|问答|short|essay|主观/.test(s)) return 'short';
+  if(/单选|single|radio/.test(s)) return 'single';
+  if(s === 'choice' || s === '选择题') return 'single';
+  return '';
+}
+function normJudge(ans){
+  const s = String(ans == null ? '' : ans).trim().toLowerCase();
+  if(['对','正确','是','√','✓','t','true','y','yes','1'].includes(s)) return '对';
+  if(['错','错误','否','×','✗','x','f','false','n','no','0'].includes(s)) return '错';
+  return null;
+}
+function normChoiceAnswer(raw, options){
+  let s = Array.isArray(raw) ? raw.join('') : String(raw == null ? '' : raw);
+  if(!/[A-Ha-h]/.test(s)){
+    for(let i=0;i<options.length;i++){
+      const opt = stripOptionPrefix(options[i]);
+      if(opt && (s === opt || (opt.length > 1 && (opt.includes(s) || s.includes(opt))))) return String.fromCharCode(65+i);
+    }
+  }
+  const letters = (s.toUpperCase().match(/[A-H]/g) || []);
+  if(!letters.length) return '';
+  const valid = [...new Set(letters)].filter(L => (L.charCodeAt(0)-65) < options.length).sort();
+  return valid.join('');
+}
+
+function normalizeQuestion(raw){
+  if(!raw || typeof raw !== 'object') return null;
+  const g = (...keys) => {
+    for(const k of keys){
+      if(raw[k] !== undefined && raw[k] !== null && raw[k] !== '') return raw[k];
+    }
+    return undefined;
+  };
+  let stem = g('question','stem','content','title','q','题目','题干','问题');
+  if(Array.isArray(stem)) stem = stem.join('\n');
+  stem = String(stem == null ? '' : stem).trim();
+  if(!stem) return null;
+
+  const tag = g('type','questionType','question_type','题型');
+  let type = parseTypeTag(tag);
+
+  let optionsRaw = g('options','choices','opts','选项');
+  let options = [];
+  if(optionsRaw !== undefined){
+    if(Array.isArray(optionsRaw)){
+      options = optionsRaw.map(x => typeof x === 'string' ? x : String((x && (x.text ?? x.content ?? x.label)) ?? x ?? ''));
+    } else if(typeof optionsRaw === 'object'){
+      options = Object.keys(optionsRaw).sort().map(k => String(optionsRaw[k]));
+    } else if(typeof optionsRaw === 'string'){
+      options = optionsRaw.split(/\n/);
+    }
+    options = options.map(stripOptionPrefix).filter(s => s !== '');
+  }
+  if(!options.length){
+    const letterKeys = ['A','B','C','D','E','F','G','H'];
+    const got = letterKeys.map(k => raw[k] ?? raw['选项'+k]).filter(v => v !== undefined && v !== null && String(v).trim() !== '');
+    if(got.length >= 2) options = got.map(v => stripOptionPrefix(String(v)));
+  }
+
+  const ansRaw = g('answer','correct','correctAnswer','correct_answer','key','答案','正确答案','参考答案');
+  if(ansRaw === undefined) return null;
+  const analysis = String(g('analysis','explanation','explain','analyze','解析','答案解析') ?? '').trim();
+  let keywords = g('keywords','keyword','keys','关键词');
+  if(typeof keywords === 'string') keywords = keywords.split(/[,，;；、\s]+/).filter(Boolean);
+  if(!Array.isArray(keywords)) keywords = [];
+  keywords = keywords.map(String).map(s => s.trim()).filter(Boolean);
+
+  let answer = '';
+  if(options.length){
+    const isJudgeOpts = options.length === 2 && normJudge(options[0]) && normJudge(options[1]) && normJudge(options[0]) !== normJudge(options[1]);
+    if(isJudgeOpts){
+      let j = normJudge(ansRaw);
+      if(!j){
+        const l = normChoiceAnswer(ansRaw, options);
+        if(l) j = normJudge(options[l.charCodeAt(0)-65]);
+      }
+      if(j){ type = 'judge'; answer = j; options = []; }
+    }
+    if(!answer){
+      let letters = '';
+      if(Array.isArray(ansRaw)) letters = normChoiceAnswer(ansRaw.join(''), options);
+      else if(typeof ansRaw === 'number') letters = normChoiceAnswer(String.fromCharCode(64 + ansRaw), options);
+      else letters = normChoiceAnswer(ansRaw, options);
+      if(!letters) return null;
+      answer = letters;
+      if(!type || type === 'judge' || type === 'short') type = letters.length > 1 ? 'multi' : 'single';
+      if(type === 'single' && letters.length > 1) type = 'multi';
+    }
+  } else {
+    if(type === 'fill' || type === 'short'){
+      answer = Array.isArray(ansRaw) ? ansRaw.join('\n') : String(ansRaw).trim();
+    } else {
+      const j = normJudge(ansRaw);
+      if(j){ type = 'judge'; answer = j; }
+      else { answer = Array.isArray(ansRaw) ? ansRaw.join('\n') : String(ansRaw).trim(); type = 'short'; }
+    }
+    if(!answer) return null;
+  }
+
+  if(!TYPE_LABEL[type]) type = options.length ? 'single' : 'short';
+  const id = 'q' + hashStr(type + '|' + stem + '|' + options.join('¶') + '|' + answer);
+  return { id, type, question: stem, options, answer, analysis, keywords };
+}
+
+function normalizeBank(obj){
+  let name = '', arr = [];
+  if(Array.isArray(obj)) arr = obj;
+  else if(obj && typeof obj === 'object'){
+    name = String(obj.name ?? obj.title ?? obj.bankName ?? obj['题库名称'] ?? obj['名称'] ?? '').trim();
+    arr = obj.questions ?? obj.data ?? obj.list ?? obj.items ?? obj.questionList ?? [];
+    if(!Array.isArray(arr)) arr = [];
+  }
+  const questions = [];
+  const seen = new Set();
+  for(const raw of arr){
+    const q = normalizeQuestion(raw);
+    if(q && !seen.has(q.id)){ seen.add(q.id); questions.push(q); }
+  }
+  return { name, questions };
+}
+
+/* ---- 文本切块 ---- */
+function splitBlocks(text){
+  const lines = String(text).replace(/\r\n?/g, '\n').split('\n');
+  const numIdx = [];
+  lines.forEach((l, i) => {
+    if(/^\s*[（(]?\d+[)）]?\s*[.、．:：)）]\s*(?!\d)\S/.test(l)) numIdx.push(i);
+  });
+  const blocks = [];
+  if(numIdx.length >= 2){
+    for(let k=0;k<numIdx.length;k++){
+      const start = numIdx[k];
+      const end = (k+1 < numIdx.length) ? numIdx[k+1] : lines.length;
+      blocks.push(lines.slice(start, end));
+    }
+  } else {
+    let cur = [];
+    for(const l of lines){
+      if(l.trim() === ''){ if(cur.length){ blocks.push(cur); cur = []; } }
+      else cur.push(l);
+    }
+    if(cur.length) blocks.push(cur);
+  }
+  return blocks;
+}
+
+function parseBlock(lines){
+  lines = lines.slice();
+  if(lines.length){
+    lines[0] = lines[0].replace(/^\s*[（(]?\d+[)）]?\s*[.、．:：)）]\s*/, '');
+  }
+  let qType = '';
+  let stemLines = [];
+  let options = [];
+  let answerRaw = '';
+  let analysisLines = [];
+  let phase = 'stem';
+
+  const reTypeBracket = /^[【\[（(]\s*(单选题?|多选题?|判断题?|简答题?|填空题?|选择题?|不定项选择题?)\s*[】\]）)]\s*(.*)$/;
+  const reTypeLine = /^(?:题型|类型)\s*[:：]\s*(.+)$/;
+  const reAnswer = /^[【\[（(]?\s*(?:正确|参考|标准)?答案\s*[】\]）)]?\s*[:：]?\s*(.*)$/;
+  const reAnalysis = /^[【\[（(]?\s*(?:答案解析|解析|分析|解题思路)\s*[】\]）)]?\s*[:：]?\s*(.*)$/;
+  const reOption = /^([A-HＡ-Ｈ])\s*[.、．:：)）]\s*(.*)$/;
+
+  for(let rawLine of lines){
+    let line = rawLine.trim();
+    if(!line) continue;
+
+    let m = line.match(reTypeBracket);
+    if(m){
+      if(!qType) qType = parseTypeTag(m[1]);
+      line = (m[2] || '').trim();
+      if(!line) continue;
+    }
+    m = line.match(reTypeLine);
+    if(m){
+      if(!qType) qType = parseTypeTag(m[1]);
+      continue;
+    }
+
+    // 先判断答案/解析（避免以“答案”开头的行被当普通文本）
+    if(/^[【\[（(]?\s*(?:正确|参考|标准)?答案\s*[】\]）)]?\s*[:：]?/.test(line) || /^答案/.test(line)){
+      m = line.match(reAnswer);
+      if(m){ answerRaw = (m[1] || '').trim(); phase = 'answer'; continue; }
+    }
+    if(/^[【\[（(]?\s*(?:答案解析|解析|分析|解题思路)\s*[】\]）)]?\s*[:：]?/.test(line)){
+      m = line.match(reAnalysis);
+      if(m){
+        if(m[1] && m[1].trim()) analysisLines.push(m[1].trim());
+        phase = 'analysis';
+        continue;
+      }
+    }
+
+    if(phase !== 'analysis' && phase !== 'answer'){
+      m = line.match(reOption);
+      if(m){
+        options.push(stripOptionPrefix(m[2] || ''));
+        phase = 'options';
+        continue;
+      }
+    }
+
+    if(phase === 'stem') stemLines.push(line);
+    else if(phase === 'options'){
+      if(options.length) options[options.length-1] += line;
+      else stemLines.push(line);
+    } else {
+      analysisLines.push(line);
+    }
+  }
+
+  if(!answerRaw){
+    // 有些题库格式答案和题干在同一行，例如 "题目 答案：A" —— 最后尝试一下
+    const joined = stemLines.join('\n');
+    const m = joined.match(/(?:正确|参考|标准)?答案\s*[:：]\s*([A-Ha-h]+|[^\n]+)$/);
+    if(m){
+      answerRaw = m[1].trim();
+      stemLines = stemLines.map(s => s.replace(/(?:正确|参考|标准)?答案\s*[:：]\s*[^\n]+$/, '').trim()).filter(Boolean);
+    }
+  }
+  if(!answerRaw) return null;
+
+  const raw = {
+    type: qType,
+    question: stemLines.join('\n').trim(),
+    options,
+    answer: answerRaw,
+    analysis: analysisLines.join('\n').trim(),
+    keywords: []
+  };
+  return normalizeQuestion(raw);
+}
+
+function parseTextBank(text){
+  const blocks = splitBlocks(text);
+  const questions = [];
+  const seen = new Set();
+  for(const b of blocks){
+    let q = null;
+    try{ q = parseBlock(b); }catch(e){ q = null; }
+    if(q && !seen.has(q.id)){ seen.add(q.id); questions.push(q); }
+  }
+  return { name:'', questions };
+}
+
+/* ---- CSV / TSV ---- */
+function parseCSV(text, delim){
+  const rows = []; let row = []; let cur = ''; let inQ = false;
+  for(let i=0;i<text.length;i++){
+    const ch = text[i];
+    if(inQ){
+      if(ch === '"'){
+        if(text[i+1] === '"'){ cur += '"'; i++; }
+        else inQ = false;
+      } else cur += ch;
+    } else {
+      if(ch === '"') inQ = true;
+      else if(ch === delim){ row.push(cur); cur = ''; }
+      else if(ch === '\n'){ row.push(cur); cur = ''; rows.push(row); row = []; }
+      else if(ch !== '\r') cur += ch;
+    }
+  }
+  if(cur.length || row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+function tryParseCSV(text){
+  const firstLine = text.split(/\r?\n/)[0] || '';
+  if(!/[,\t]/.test(firstLine)) return null;
+  const delim = firstLine.includes('\t') ? '\t' : ',';
+  const rows = parseCSV(text, delim).filter(r => r.some(c => c.trim() !== ''));
+  if(rows.length < 2) return null;
+  const header = rows[0].map(h => h.trim().toLowerCase());
+  const findCol = (...names) => header.findIndex(h => names.some(n => h === n || h.includes(n)));
+  const qi = findCol('题目','题干','question','stem','content');
+  const ai = findCol('答案','answer','correct');
+  if(qi < 0 || ai < 0) return null;
+  const ti = findCol('题型','type');
+  const exi = findCol('解析','分析','explanation','analysis');
+  const kwi = findCol('关键词','keywords');
+  const optCols = [];
+  header.forEach((h, idx) => {
+    const m = h.match(/^(?:选项\s*)?([a-h])$/) || h.match(/^(?:选项|option)[\s_-]*([a-h])$/);
+    if(m) optCols.push({ idx, letter: m[1].toUpperCase() });
+  });
+  let singleOptCol = findCol('选项','options');
+  if(singleOptCol === qi || singleOptCol === ai) singleOptCol = -1;
+  const out = [];
+  for(let r=1;r<rows.length;r++){
+    const row = rows[r];
+    const get = i => (i >= 0 && i < row.length) ? row[i].trim() : '';
+    const stem = get(qi);
+    if(!stem) continue;
+    let options = [];
+    if(optCols.length){
+      optCols.sort((a,b) => a.letter.localeCompare(b.letter));
+      options = optCols.map(c => get(c.idx)).filter(s => s !== '');
+    } else if(singleOptCol >= 0){
+      options = get(singleOptCol).split(/\n|\||；|;/).map(s => s.trim()).filter(Boolean);
+    }
+    let keywords = get(kwi);
+    out.push({
+      type: get(ti),
+      question: stem,
+      options,
+      answer: get(ai),
+      analysis: get(exi),
+      keywords: keywords ? keywords.split(/[,，;；、\s]+/).filter(Boolean) : []
+    });
+  }
+  return out.length ? out : null;
+}
+
+/* ---- 嵌入题库 / 导入导出 ---- */
+function embeddedBanks(){
+  try{
+    const el = document.getElementById('bank-data');
+    if(!el) return [];
+    const txt = (el.textContent || '').trim();
+    if(!txt) return [];
+    const obj = JSON.parse(txt);
+    const arr = Array.isArray(obj) ? obj : [obj];
+    return arr.map(x => normalizeBank(x)).filter(b => b.questions.length);
+  }catch(e){ return []; }
+}
+function tryParseJSON(text){
+  const t = text.trim();
+  if(!(t.startsWith('{') || t.startsWith('['))) return null;
+  try{ return JSON.parse(t); }catch(e){ return null; }
+}
+function downloadFile(filename, content, mime){
+  const blob = new Blob([content], { type: mime || 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+function slugName(s){
+  return String(s || '题库').replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_').slice(0, 40) || '题库';
+}
+function exportJSON(){
+  const bank = curBank(); if(!bank) return;
+  const data = { name: bank.name, questions: bank.questions.map(q => ({ type: q.type, question: q.question, options: q.options.length ? q.options : undefined, answer: q.type === 'multi' ? q.answer.split('') : q.answer, analysis: q.analysis || undefined, keywords: q.keywords.length ? q.keywords : undefined })) };
+  downloadFile(slugName(bank.name) + '.json', JSON.stringify(data, null, 2), 'application/json');
+  toast('已导出题库 JSON');
+}
+function exportHTML(){
+  const bank = curBank(); if(!bank) return;
+  const clone = document.documentElement.cloneNode(true);
+  const appEl = clone.querySelector('#app'); if(appEl) appEl.innerHTML = '';
+  const dataEl = clone.querySelector('#bank-data');
+  if(dataEl) dataEl.textContent = JSON.stringify({ name: bank.name, questions: bank.questions }).replace(/</g, '\\u003c');
+  const t = clone.querySelector('#toast'); if(t) t.remove();
+  const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+  downloadFile(slugName(bank.name) + '-分享版.html', html, 'text/html');
+  toast('已导出分享版 HTML，别人打开就能刷');
+}
+function downloadTemplate(){
+  const tpl = {
+    name: '我的题库',
+    questions: [
+      { type:'single', question:'单选题示例', options:['选项A','选项B','选项C','选项D'], answer:'A', analysis:'解析' },
+      { type:'multi', question:'多选题示例', options:['选项A','选项B','选项C','选项D'], answer:['A','C'], analysis:'解析' },
+      { type:'judge', question:'判断题示例', answer:'对', analysis:'解析' },
+      { type:'short', question:'简答题示例', answer:'参考答案', keywords:['关键词1','关键词2'], analysis:'解析' }
+    ]
+  };
+  downloadFile('题库模板.json', JSON.stringify(tpl, null, 2), 'application/json');
+  toast('模板已下载');
+}
+
+/* ============ 状态 ============ */
+let state = {
+  view: 'home',
+  config: { types: [], order: 'seq', count: 'all', mode: 'practice' },
+  quiz: null,
+  result: null
+};
+let lastView = null;
+
+/* ============ 渲染 ============ */
+function render(){
+  const bank = curBank();
+  if(!bank){
+    $app.innerHTML = renderEmpty();
+    lastView = 'empty';
+    return;
+  }
+  let html = '';
+  switch(state.view){
+    case 'quiz': html = renderQuiz(); break;
+    case 'result': html = renderResult(); break;
+    case 'wrong': html = renderWrong(); break;
+    case 'import': html = renderImport(); break;
+    case 'banks': html = renderBanks(); break;
+    case 'selfgrade': html = renderSelfGrade(); break;
+    default: html = renderHome(bank);
+  }
+  $app.innerHTML = html;
+  const v = state.view;
+  if(lastView !== v){ window.scrollTo(0, 0); }
+  lastView = v;
+}
+function renderEmpty(){
+  return `<div class="page">
+    <div class="topbar"><div class="brand"><span class="logo">📖</span><span>刷题</span></div></div>
+    <div class="card empty-card">
+      <div class="empty-ico">📚</div>
+      <div class="empty-title">还没有题库</div>
+      <div class="empty-sub">导入一份题库（JSON / 文本 / CSV / TSV）就能开始刷题</div>
+      <button class="primary-btn" onclick="openImport()">导入题库</button>
+    </div>
+    <button class="link-btn" onclick="openImport()">下载格式模板</button>
+  </div>`;
+}
+function segBtn(key, val, label){
+  const on = String(state.config[key]) === String(val);
+  return `<button class="seg-btn ${on?'on':''}" onclick="setCfg('${key}','${val}')">${label}</button>`;
+}
+function wrongCount(){
+  const b = curBank(); if(!b) return 0;
+  const w = DB.wrong[b.id] || {};
+  return b.questions.filter(q => w[q.id]).length;
+}
+function renderHome(bank){
+  const counts = { single:0, multi:0, judge:0, fill:0, short:0 };
+  bank.questions.forEach(q => { counts[q.type] = (counts[q.type] || 0) + 1; });
+  const total = bank.questions.length;
+  const enabled = TYPE_ORDER.filter(t => counts[t] > 0);
+  const sel = state.config.types.filter(t => counts[t] > 0);
+  const poolN = sel.length ? sel.reduce((a,t) => a + counts[t], 0) : total;
+  const take = state.config.count === 'all' ? poolN : Math.min(Number(state.config.count), poolN);
+  const wrongN = wrongCount();
+  const st = DB.stats[bank.id] || { answered:0, correct:0 };
+  const rate = st.answered ? Math.round(st.correct * 100 / st.answered) : 0;
+  return `<div class="page">
+    <header class="topbar">
+      <div class="brand"><span class="logo">📖</span><span>刷题</span></div>
+      <button class="ghost-btn" onclick="openBanks()">题库管理</button>
+    </header>
+
+    <section class="card bank-card">
+      <div class="bank-name">${esc(bank.name || '未命名题库')}</div>
+      <div class="bank-meta">共 ${total} 题 · 单选 ${counts.single} · 多选 ${counts.multi} · 判断 ${counts.judge} · 填空 ${counts.fill} · 简答 ${counts.short}</div>
+    </section>
+
+    <section class="card">
+      <div class="sec-title">题型（可多选）</div>
+      <div class="chips">
+        <button class="chip ${sel.length===0?'on':''}" onclick="toggleType('')">全部 <b>${total}</b></button>
+        ${enabled.map(t => `<button class="chip ${sel.includes(t)?'on':''}" onclick="toggleType('${t}')">${TYPE_LABEL[t]} <b>${counts[t]}</b></button>`).join('')}
+      </div>
+
+      <div class="sec-title">答题顺序</div>
+      <div class="seg">
+        ${segBtn('order','seq','顺序')}
+        ${segBtn('order','random','随机')}
+      </div>
+
+      <div class="sec-title">题量</div>
+      <div class="seg">
+        ${segBtn('count','all','全部')}
+        ${segBtn('count','10','10 题')}
+        ${segBtn('count','20','20 题')}
+        ${segBtn('count','30','30 题')}
+        ${segBtn('count','50','50 题')}
+      </div>
+
+      <div class="sec-title">模式</div>
+      <div class="seg">
+        ${segBtn('mode','practice','练习 · 即看解析')}
+        ${segBtn('mode','exam','考试 · 交卷统一判')}
+      </div>
+
+      <button class="primary-btn big" onclick="startQuiz()">开始刷题 →</button>
+      <div class="hint">将从 ${poolN} 道题中抽取 ${take} 道</div>
+    </section>
+
+    <div class="quick-row">
+      <button class="quick-card" onclick="openWrong()">
+        <span class="quick-ico">📕</span>
+        <span class="quick-label">错题本</span>
+        <span class="quick-num">${wrongN ? wrongN + ' 题' : ' '}</span>
+      </button>
+      <button class="quick-card" onclick="openImport()">
+        <span class="quick-ico">📥</span>
+        <span class="quick-label">导入题库</span>
+        <span class="quick-num"> </span>
+      </button>
+      <button class="quick-card" onclick="openBanks()">
+        <span class="quick-ico">🗂️</span>
+        <span class="quick-label">题库管理</span>
+        <span class="quick-num"> </span>
+      </button>
+    </div>
+    <div class="stats-line">累计答题 ${st.answered} 题 · 正确率 ${rate}%</div>
+  </div>`;
+}
+
+/* ---- 答题页 ---- */
+function curQ(){ return state.quiz ? state.quiz.list[state.quiz.idx] : null; }
+function answerText(q){
+  if(q.type === 'single' || q.type === 'multi'){
+    return q.answer.split('').map(L => `${L}. ${q.options[L.charCodeAt(0)-65] ?? ''}`).join('   ');
+  }
+  if(q.type === 'fill') return String(q.answer).split('|').join(' / ');
+  return q.answer;
+}
+function renderQuiz(){
+  const qz = state.quiz; if(!qz || !qz.list.length) return renderHome(curBank());
+  const i = qz.idx; const q = qz.list[i];
+  const sub = qz.submitted[i];
+  const ans = qz.answers[i] || '';
+  const res = qz.results[i];
+  const total = qz.list.length;
+  const showResult = sub === true;
+  const pct = Math.round((i) / total * 100);
+  const last = i >= total - 1;
+
+  let body = '';
+  if(q.type === 'judge'){
+    body += `<div class="judge-row">
+      ${['对','错'].map(v => {
+        const selected = ans === v;
+        let cls = selected ? 'sel' : '';
+        if(showResult){ if(q.answer === v) cls = 'right'; else if(selected) cls = 'wrong'; }
+        return `<button class="judge-btn ${cls}" onclick="selectOpt('${v}')" ${showResult?'disabled':''}>${v === '对' ? '✓ 对' : '✗ 错'}</button>`;
+      }).join('')}
+    </div>`;
+  } else if(q.type === 'short' || q.type === 'fill'){
+    body += `<textarea class="short-input" placeholder="${q.type === 'fill' ? '填入答案…' : '写下你的答案…'}" oninput="saveShort(this.value)" ${(sub === 'self' || showResult) ? 'disabled' : ''}>${esc(ans)}</textarea>`;
+    if(!sub && !qz.exam){
+      body += `<button class="primary-btn" style="margin-top:12px" onclick="submitCurrent()">提交，对答案</button>`;
+    }
+    if(sub === 'self' && q.type === 'short'){
+      body += `<div class="answer-box">
+        <div class="answer-title">参考答案</div>
+        <div class="answer-text">${esc(q.answer)}</div>
+        ${q.analysis ? `<div class="analysis"><div class="answer-title">解析</div><div class="analysis-text">${esc(q.analysis)}</div></div>` : ''}
+        <div class="kw-hit">${kwHitText(q, ans)}</div>
+        <div class="self-grade"><span>对照参考答案，你答对了吗？</span>
+          <button class="btn-ok" onclick="gradeShort(true)">答对了 ✓</button>
+          <button class="btn-bad" onclick="gradeShort(false)">答错了 ✗</button>
+        </div>
+      </div>`;
+    }
+  } else {
+    body += `<div class="options">
+      ${q.options.map((opt, k) => {
+        const letter = String.fromCharCode(65 + k);
+        const selected = q.type === 'multi' ? ans.includes(letter) : ans === letter;
+        let cls = selected ? 'sel' : '';
+        if(showResult){
+          if(q.answer.includes(letter)) cls = 'right';
+          else if(selected) cls = 'wrong';
+        }
+        return `<button class="opt ${cls}" onclick="selectOpt('${letter}')" ${showResult ? 'disabled' : ''}>
+          <span class="opt-key">${letter}</span><span class="opt-text">${esc(opt)}</span>
+        </button>`;
+      }).join('')}
+    </div>`;
+    if(q.type === 'multi' && !sub && !qz.exam && ans){
+      body += `<div class="hint" style="text-align:left">已选 ${ans.length} 项</div>`;
+    }
+    if(q.type === 'multi' && !sub && !qz.exam){
+      body += `<button class="primary-btn" style="margin-top:12px" onclick="submitCurrent()">提交答案</button>`;
+    }
+  }
+
+  // 已判定后的反馈
+  let feedback = '';
+  if(showResult){
+    feedback += `<div class="result-banner ${res ? 'ok' : 'bad'}">${res ? '✅ 回答正确' : '❌ 回答错误'}</div>`;
+    feedback += `<div class="answer-box">
+      <div class="answer-title">正确答案</div>
+      <div class="answer-text">${esc(answerText(q))}</div>
+      ${q.analysis ? `<div class="analysis"><div class="answer-title">解析</div><div class="analysis-text">${esc(q.analysis)}</div></div>` : ''}
+    </div>`;
+  }
+
+  // 底部操作
+  let actions = '';
+  if(qz.exam){
+    actions = `<div class="nav-row">
+      <button class="secondary-btn" onclick="prevQ()" ${i===0?'disabled':''}>上一题</button>
+      ${last
+        ? `<button class="primary-btn" onclick="submitExam()">交卷</button>`
+        : `<button class="secondary-btn" onclick="nextQ()">下一题</button>`}
+    </div>`;
+  } else if(showResult){
+    actions = `<div class="quiz-actions">
+      <button class="primary-btn" onclick="nextQuestion()">${last ? '查看结果 →' : '下一题 →'}</button>
+    </div>`;
+  }
+
+  return `<div class="page quiz-page">
+    <header class="quiz-head">
+      <button class="icon-btn" onclick="quitQuiz()" title="返回首页">←</button>
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress"><div class="quiz-progress-bar" style="width:${pct}%"></div></div>
+        <div class="quiz-count">第 ${i+1} / ${total} 题</div>
+      </div>
+      ${qz.exam ? `<button class="quiz-exam-btn" onclick="submitExam()">交卷</button>` : ''}
+      <span class="quiz-mode-badge">${qz.review ? '错题复习' : (qz.exam ? '考试' : '练习')}</span>
+    </header>
+
+    <section class="card q-card">
+      <div class="q-tags">
+        <span class="tag tag-${q.type}">${TYPE_LABEL[q.type]}</span>
+        ${qz.review ? `<span class="tag tag-review">错题复习</span>` : ''}
+      </div>
+      <div class="q-stem">${esc(q.question)}</div>
+      ${body}
+      ${feedback}
+    </section>
+    ${actions}
+  </div>`;
+}
+function kwHitText(q, ans){
+  if(!q.keywords || !q.keywords.length) return '这道题没有设置关键词，请对照参考答案自评';
+  const user = String(ans || '').toLowerCase();
+  let hit = 0;
+  q.keywords.forEach(k => { if(user.includes(String(k).toLowerCase())) hit++; });
+  const total = q.keywords.length;
+  return `关键词命中 <b>${hit}/${total}</b>：${q.keywords.map(k => user.includes(String(k).toLowerCase()) ? '✓' + esc(k) : '✗' + esc(k)).join(' ')}`;
+}
+
+/* ---- 结果页 ---- */
+function resultLine(q){
+  return `<details class="wrong-item">
+    <summary><span class="w-q">${esc(q.question)}</span></summary>
+    <div class="wrong-body">
+      <div class="wrong-line"><span>正确答案</span>${esc(answerText(q))}</div>
+      ${q.analysis ? `<div class="wrong-line"><span>解析</span>${esc(q.analysis)}</div>` : ''}
+    </div>
+  </details>`;
+}
+function renderResult(){
+  const r = state.result;
+  if(!r) return renderHome(curBank());
+  const tone = r.rate >= 90 ? '太强了，这题被你拿捏住了' : r.rate >= 75 ? '稳，继续保持' : r.rate >= 60 ? '及格线上下，错题再过一遍' : '别慌，错题本里都是要补的';
+  return `<div class="page">
+    <div class="result-head">
+      <div class="result-title">本轮完成 🎉</div>
+      <div class="score-ring" style="--p:${r.rate}"><div class="score-ring-inner"><b>${r.rate}%</b><span>正确率</span></div></div>
+      <div class="result-sub">${tone}</div>
+    </div>
+    <div class="result-stats">
+      <div class="result-stat"><b class="c-ok">${r.correct}</b><span>答对</span></div>
+      <div class="result-stat"><b class="c-bad">${r.total - r.correct}</b><span>答错</span></div>
+      <div class="result-stat"><b>${fmtTime(r.timeMs)}</b><span>用时</span></div>
+    </div>
+    ${r.wrongItems.length
+      ? `<div class="card" style="margin-top:16px"><div class="sec-title" style="margin-top:0">本轮错题（已自动收进错题本）</div>${r.wrongItems.map(resultLine).join('')}</div>`
+      : `<div class="card" style="margin-top:16px"><div class="allright">全部答对，漂亮！</div></div>`}
+    <div class="quiz-actions">
+      ${r.wrongItems.length ? `<button class="secondary-btn" onclick="reviewRoundWrong()">复习本轮错题</button>` : ''}
+      <button class="primary-btn" onclick="startQuiz()">再来一次</button>
+    </div>
+    <button class="link-btn" onclick="goHome()">回到首页</button>
+  </div>`;
+}
+
+/* ---- 自评页（考试简答题） ---- */
+function renderSelfGrade(){
+  const qz = state.quiz; const i = qz.selfList[qz.selfPos]; const q = qz.list[i];
+  const ans = qz.answers[i] || '';
+  return `<div class="page">
+    <header class="quiz-head">
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress"><div class="quiz-progress-bar" style="width:${Math.round(qz.selfPos/qz.selfList.length*100)}%"></div></div>
+        <div class="quiz-count">简答题自评 ${qz.selfPos+1} / ${qz.selfList.length}</div>
+      </div>
+      <span class="quiz-mode-badge">考试</span>
+    </header>
+    <section class="card">
+      <div class="q-tags"><span class="tag tag-short">简答</span></div>
+      <div class="q-stem">${esc(q.question)}</div>
+      <div class="answer-box" style="margin-top:14px">
+        <div class="answer-title">你的答案</div>
+        <div class="answer-text">${esc(ans || '（未作答）')}</div>
+      </div>
+      <div class="answer-box">
+        <div class="answer-title">参考答案</div>
+        <div class="answer-text">${esc(q.answer)}</div>
+        ${q.analysis ? `<div class="analysis"><div class="answer-title">解析</div><div class="analysis-text">${esc(q.analysis)}</div></div>` : ''}
+        <div class="kw-hit">${kwHitText(q, ans)}</div>
+      </div>
+      <div class="self-grade"><span>对照参考答案，这题答对了吗？</span>
+        <button class="btn-ok" onclick="examSelfGrade(true)">答对了 ✓</button>
+        <button class="btn-bad" onclick="examSelfGrade(false)">答错了 ✗</button>
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ---- 错题本 ---- */
+function wrongItemHtml(q, w){
+  return `<details class="wrong-item">
+    <summary><span class="w-q">${esc(q.question)}</span><span class="wrong-count">错 ${w.count} 次</span></summary>
+    <div class="wrong-body">
+      <div class="wrong-line"><span>正确答案</span>${esc(answerText(q))}</div>
+      ${q.analysis ? `<div class="wrong-line"><span>解析</span>${esc(q.analysis)}</div>` : ''}
+      <div class="wrong-actions"><button class="mini-btn" onclick="markMastered('${q.id}')">已掌握，移出错题本</button></div>
+    </div>
+  </details>`;
+}
+function renderWrong(){
+  const bank = curBank(); if(!bank) return renderEmpty();
+  const w = DB.wrong[bank.id] || {};
+  const items = bank.questions.filter(q => w[q.id]);
+  items.sort((a,b) => (w[b.id]?.count || 0) - (w[a.id]?.count || 0));
+  return `<div class="page">
+    <header class="topbar">
+      <button class="icon-btn" onclick="goHome()">←</button>
+      <div class="brand" style="font-size:17px">📕 错题本</div>
+      <span class="ghost-btn" style="pointer-events:none">${items.length} 题</span>
+    </header>
+    ${items.length ? `
+      <div class="wrong-opts">
+        <button class="primary-btn" onclick="startWrongReview()">开始复习错题</button>
+        <button class="secondary-btn danger" onclick="clearWrong()">清空</button>
+      </div>
+      <div class="card" style="padding:12px 14px">${items.map(q => wrongItemHtml(q, w[q.id])).join('')}</div>
+      <div class="hint">答错的题会自动进来；复习时答对会自动移出，也可以手动标记“已掌握”。</div>
+    ` : `<div class="card empty-card">
+      <div class="empty-ico">🎉</div>
+      <div class="empty-title">错题本是空的</div>
+      <div class="empty-sub">答错的题会自动收录到这里</div>
+      <button class="primary-btn" onclick="goHome()">去刷题</button>
+    </div>`}
+  </div>`;
+}
+
+/* ---- 题库管理 ---- */
+function renderBanks(){
+  const ids = Object.keys(DB.banks).sort((a,b) => (DB.banks[b].createdAt || 0) - (DB.banks[a].createdAt || 0));
+  return `<div class="page">
+    <header class="topbar">
+      <button class="icon-btn" onclick="goHome()">←</button>
+      <div class="brand" style="font-size:17px">🗂️ 题库管理</div>
+      <button class="ghost-btn" onclick="openImport()">+ 导入</button>
+    </header>
+    <div class="card">
+      ${ids.length ? ids.map(id => {
+        const b = DB.banks[id]; const cur = id === DB.currentId;
+        return `<div class="bank-item">
+          <div class="bank-item-main">
+            <div class="bank-item-name">${esc(b.name)}${cur ? '<span class="cur-badge">当前</span>' : ''}</div>
+            <div class="bank-item-meta">${b.questions.length} 题 · ${new Date(b.createdAt).toLocaleDateString()}</div>
+          </div>
+          <div class="bank-item-actions">
+            ${cur ? '' : `<button class="mini-btn" onclick="switchBank('${id}')">使用</button>`}
+            <button class="mini-btn danger" onclick="deleteBank('${id}')">删除</button>
+          </div>
+        </div>`;
+      }).join('') : `<div class="empty-sub" style="text-align:center;padding:20px 0">还没有题库</div>`}
+    </div>
+    <div class="two-col">
+      <button class="secondary-btn" onclick="exportJSON()">导出当前题库 JSON</button>
+      <button class="secondary-btn" onclick="exportHTML()">导出分享版 HTML</button>
+    </div>
+    <div class="hint">分享版 HTML 会把当前题库打包进去，别人用浏览器打开就能刷题，不需要联网。</div>
+  </div>`;
+}
+
+/* ---- 导入页 ---- */
+function renderImport(){
+  return `<div class="page">
+    <header class="topbar">
+      <button class="icon-btn" onclick="goHome()">←</button>
+      <div class="brand" style="font-size:17px">📥 导入题库</div>
+      <span style="width:36px"></span>
+    </header>
+    <div class="card">
+      <div class="sec-title" style="margin-top:0">选择题库文件（.json / .txt / .csv / .tsv）</div>
+      <label class="file-label">点击选择文件<input type="file" accept=".json,.txt,.csv,.tsv,text/plain,application/json" onchange="onFileChange(this)"></label>
+      <div class="sec-title">或者直接粘贴题库内容</div>
+      <textarea id="import-text" class="import-area" placeholder="把题库文本粘贴到这里…"></textarea>
+      <div class="name-input-wrap">
+        <input id="import-name" class="name-input" placeholder="题库名称（可选，默认用文件里的名字）">
+      </div>
+      <button class="primary-btn big" onclick="doImport()">导入题库</button>
+      <div class="two-col">
+        <button class="secondary-btn" onclick="downloadTemplate()">下载 JSON 模板</button>
+        <button class="secondary-btn" onclick="exportJSON()">导出当前题库</button>
+      </div>
+      <div class="import-tips">
+        支持格式：<br>
+        · <b>JSON</b>：<code>{"name":"题库名","questions":[{"type":"single","question":"题干","options":["A","B","C","D"],"answer":"A","analysis":"解析"}]}</code>；题型：<code>single</code> 单选、<code>multi</code> 多选、<code>judge</code> 判断、<code>fill</code> 填空（多个可接受答案用 <code>|</code> 分隔）、<code>short</code> 简答（可带 <code>keywords</code>）。<br>
+        · <b>文本</b>：题号 + 题干 + <code>A. 选项</code>… + <code>答案：B</code> + <code>解析：…</code>，判断题写 <code>答案：对/错</code>，简答题答案写文字即可。<br>
+        · <b>CSV / TSV</b>：带表头，列名包含 <code>题目</code>、<code>选项A</code>~<code>选项D</code>、<code>答案</code>、<code>解析</code>、<code>题型</code>。<br>
+        题库存在本机浏览器里，换设备请用题库管理页“导出分享版 HTML”或重新导入。
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============ 动作 ============ */
+function goHome(){ state.view = 'home'; render(); }
+function openWrong(){ if(!curBank()) return; state.view = 'wrong'; render(); }
+function openBanks(){ state.view = 'banks'; render(); }
+function openImport(){ state.view = 'import'; render(); }
+
+function toggleType(t){
+  if(!t){ state.config.types = []; render(); return; }
+  const arr = state.config.types;
+  const idx = arr.indexOf(t);
+  if(idx >= 0) arr.splice(idx, 1); else arr.push(t);
+  render();
+}
+function setCfg(key, val){ state.config[key] = val; render(); }
+
+function startQuiz(){
+  const bank = curBank(); if(!bank) return;
+  const types = state.config.types;
+  let pool = bank.questions.filter(q => !types.length || types.includes(q.type));
+  if(!pool.length) return toast('当前筛选下没有题目');
+  pool = pool.slice();
+  if(state.config.count !== 'all') pool = pool.slice(0, Number(state.config.count));
+  if(state.config.order === 'random') shuffle(pool);
+  state.quiz = {
+    list: pool, idx: 0, answers: {}, submitted: {}, results: {},
+    startAt: Date.now(), exam: state.config.mode === 'exam', review: false
+  };
+  state.view = 'quiz';
+  render();
+}
+function startWrongReviewWith(list){
+  state.quiz = {
+    list: list.slice(), idx: 0, answers: {}, submitted: {}, results: {},
+    startAt: Date.now(), exam: false, review: true
+  };
+  state.view = 'quiz';
+  render();
+}
+function startWrongReview(){
+  const bank = curBank(); if(!bank) return;
+  const w = DB.wrong[bank.id] || {};
+  const list = bank.questions.filter(q => w[q.id]);
+  if(!list.length) return toast('错题本是空的');
+  startWrongReviewWith(list);
+}
+function reviewRoundWrong(){
+  const list = (state.result && state.result.wrongItems) || [];
+  if(!list.length) return toast('本轮没有错题');
+  startWrongReviewWith(list);
+}
+function quitQuiz(){ state.quiz = null; state.view = 'home'; render(); }
+
+function saveShort(v){ if(state.quiz) state.quiz.answers[state.quiz.idx] = v; }
+
+function selectOpt(val){
+  const qz = state.quiz; if(!qz) return;
+  const i = qz.idx; const q = qz.list[i];
+  if(qz.submitted[i] === true) return;
+  if(q.type === 'multi'){
+    let cur = (qz.answers[i] || '').split('').filter(Boolean);
+    const idx = cur.indexOf(val);
+    if(idx >= 0) cur.splice(idx, 1); else cur.push(val);
+    cur.sort();
+    qz.answers[i] = cur.join('');
+    render();
+    return;
+  }
+  qz.answers[i] = val;
+  if(qz.exam){ render(); return; }
+  finalizePractice(i);
+}
+function submitCurrent(){
+  const qz = state.quiz; if(!qz) return;
+  const i = qz.idx; const q = qz.list[i];
+  if(qz.exam) return;
+  const ans = String(qz.answers[i] || '').trim();
+  if(q.type === 'multi'){
+    if(!ans) return toast('至少选一项');
+    finalizePractice(i);
+  } else if(q.type === 'fill'){
+    if(!ans) return toast('请先填写答案');
+    finalizePractice(i);
+  } else if(q.type === 'short'){
+    if(!ans) return toast('先写点什么吧');
+    qz.submitted[i] = 'self';
+    render();
+  }
+}
+function normFill(s){
+  let t = String(s == null ? '' : s);
+  t = t.replace(/[\uFF01-\uFF5E]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+  t = t.toLowerCase().replace(/\s+/g, '').replace(/^0x/, '').replace(/口$/, '');
+  t = t.replace(/[，。；;、,]/g, '').replace(/[～~—–\-−_]/g, '~').replace(/[（）()【】\[\]]/g, '');
+  return t;
+}
+function judgeQ(q, ans){
+  ans = String(ans == null ? '' : ans);
+  if(q.type === 'single' || q.type === 'judge') return ans === q.answer;
+  if(q.type === 'multi') return ans.split('').filter(Boolean).sort().join('') === q.answer;
+  if(q.type === 'fill'){
+    const u = normFill(ans);
+    if(!u) return false;
+    return String(q.answer).split('|').map(normFill).includes(u);
+  }
+  return ans.trim() === String(q.answer).trim();
+}
+function recordAttempt(ok){
+  const bank = curBank(); if(!bank) return;
+  const st = DB.stats[bank.id] || (DB.stats[bank.id] = { answered:0, correct:0 });
+  st.answered++; if(ok) st.correct++;
+  saveDB();
+}
+function addWrong(qid){
+  const bank = curBank(); if(!bank) return;
+  const w = DB.wrong[bank.id] || (DB.wrong[bank.id] = {});
+  const cur = w[qid] || { count:0, ts:0 };
+  w[qid] = { count: (cur.count || 0) + 1, ts: Date.now() };
+  saveDB();
+}
+function removeWrong(qid){
+  const bank = curBank(); if(!bank) return;
+  const w = DB.wrong[bank.id]; if(!w) return;
+  if(w[qid]){ delete w[qid]; saveDB(); }
+}
+function finalizePractice(i){
+  const qz = state.quiz; const q = qz.list[i];
+  const ok = judgeQ(q, qz.answers[i] || '');
+  qz.results[i] = ok;
+  qz.submitted[i] = true;
+  recordAttempt(ok);
+  if(!ok) addWrong(q.id);
+  else if(qz.review) removeWrong(q.id);
+  render();
+}
+function gradeShort(ok){
+  const qz = state.quiz; if(!qz) return;
+  const i = qz.idx; const q = qz.list[i];
+  qz.results[i] = !!ok;
+  qz.submitted[i] = true;
+  recordAttempt(!!ok);
+  if(!ok) addWrong(q.id);
+  else if(qz.review) removeWrong(q.id);
+  render();
+}
+function nextQ(){
+  const qz = state.quiz; if(!qz) return;
+  if(qz.idx < qz.list.length - 1){ qz.idx++; window.scrollTo(0, 0); render(); }
+}
+function prevQ(){
+  const qz = state.quiz; if(!qz) return;
+  if(qz.idx > 0){ qz.idx--; window.scrollTo(0, 0); render(); }
+}
+function nextQuestion(){
+  const qz = state.quiz; if(!qz) return;
+  if(qz.idx < qz.list.length - 1){ qz.idx++; window.scrollTo(0, 0); render(); }
+  else finishQuiz();
+}
+function submitExam(){
+  const qz = state.quiz; if(!qz) return;
+  qz.list.forEach((q, i) => {
+    if(q.type === 'short') return;
+    qz.results[i] = judgeQ(q, qz.answers[i] || '');
+  });
+  const shortIdxs = qz.list.map((q, i) => q.type === 'short' ? i : -1).filter(i => i >= 0);
+  if(shortIdxs.length){
+    qz.selfList = shortIdxs; qz.selfPos = 0;
+    state.view = 'selfgrade'; render();
+  } else {
+    finishQuiz();
+  }
+}
+function examSelfGrade(ok){
+  const qz = state.quiz; if(!qz) return;
+  qz.results[qz.selfList[qz.selfPos]] = !!ok;
+  qz.selfPos++;
+  if(qz.selfPos >= qz.selfList.length) finishQuiz();
+  else render();
+}
+function finishQuiz(){
+  const qz = state.quiz; if(!qz) return;
+  const total = qz.list.length;
+  if(qz.exam){
+    for(let i=0;i<total;i++){
+      const q = qz.list[i];
+      const ok = !!qz.results[i];
+      recordAttempt(ok);
+      if(!ok) addWrong(q.id);
+      else if(qz.review) removeWrong(q.id);
+    }
+  }
+  let correct = 0; const wrongItems = [];
+  for(let i=0;i<total;i++){
+    if(qz.results[i]) correct++; else wrongItems.push(qz.list[i]);
+  }
+  state.result = {
+    total, correct,
+    rate: total ? Math.round(correct * 100 / total) : 0,
+    timeMs: Date.now() - qz.startAt,
+    wrongItems
+  };
+  state.view = 'result';
+  render();
+}
+function markMastered(qid){ removeWrong(qid); render(); }
+function clearWrong(){
+  const bank = curBank(); if(!bank) return;
+  if(!confirm('清空当前题库的错题本？')) return;
+  DB.wrong[bank.id] = {};
+  saveDB();
+  render();
+}
+
+/* ---- 导入 ---- */
+function onFileChange(input){
+  const f = input.files && input.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const ta = document.getElementById('import-text');
+    if(ta) ta.value = String(reader.result || '');
+    const nameInput = document.getElementById('import-name');
+    if(nameInput && !nameInput.value.trim()){
+      nameInput.value = f.name.replace(/\.[^.]+$/, '');
+    }
+    toast('文件已读取，点「导入题库」');
+  };
+  reader.onerror = () => toast('读取文件失败');
+  reader.readAsText(f, 'utf-8');
+}
+function doImport(){
+  const ta = document.getElementById('import-text');
+  const nameInput = document.getElementById('import-name');
+  const text = ta ? ta.value.trim() : '';
+  const customName = nameInput ? nameInput.value.trim() : '';
+  if(!text) return toast('先粘贴或选择题库文件');
+  let bank = null;
+  try{
+    const obj = tryParseJSON(text);
+    if(obj) bank = normalizeBank(obj);
+  }catch(e){}
+  if(!bank || !bank.questions.length){
+    try{
+      const csvRows = tryParseCSV(text);
+      if(csvRows && csvRows.length){
+        const questions = []; const seen = new Set();
+        for(const raw of csvRows){
+          const q = normalizeQuestion(raw);
+          if(q && !seen.has(q.id)){ seen.add(q.id); questions.push(q); }
+        }
+        if(questions.length) bank = { name:'', questions };
+      }
+    }catch(e){}
+  }
+  if(!bank || !bank.questions.length){
+    try{ bank = parseTextBank(text); }catch(e){ bank = null; }
+  }
+  if(!bank || !bank.questions.length){
+    return toast('没有解析出题目，检查一下格式或下载模板看看');
+  }
+  bank.name = customName || bank.name || '我的题库';
+  saveBank(bank);
+  state.view = 'home';
+  render();
+  toast(`已导入 ${bank.questions.length} 道题`);
+}
+
+/* ============ 初始化 ============ */
+function init(){
+  const embs = embeddedBanks();
+  embs.forEach(emb => {
+    emb.name = emb.name || '未命名题库';
+    const existing = Object.values(DB.banks).find(b => b.name === emb.name);
+    if(!existing){
+      saveBank(emb);
+    } else {
+      const sig = b => b.questions.map(q => q.id).join('|');
+      if(sig(existing) !== sig(emb)){
+        existing.questions = emb.questions;
+        existing.createdAt = existing.createdAt || Date.now();
+        const ids = new Set(emb.questions.map(q => q.id));
+        if(DB.wrong[existing.id]){
+          Object.keys(DB.wrong[existing.id]).forEach(k => { if(!ids.has(k)) delete DB.wrong[existing.id][k]; });
+        }
+      }
+    }
+  });
+  const cur = DB.currentId ? DB.banks[DB.currentId] : null;
+  const names = new Set(embs.map(b => b.name));
+  if(embs.length && (!cur || /示例题库/.test(cur.name))){
+    const preferred = Object.values(DB.banks).find(b => b.name === embs[embs.length - 1].name)
+      || Object.values(DB.banks).find(b => names.has(b.name))
+      || Object.values(DB.banks)[0];
+    if(preferred){ DB.currentId = preferred.id; saveDB(); }
+  }
+  if(!DB.currentId || !DB.banks[DB.currentId]) DB.currentId = Object.keys(DB.banks)[0] || null;
+  render();
+}
+init();
+</script>
+</body>
+</html>
