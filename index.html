@@ -13,7 +13,7 @@
 <title>刷题 · 在线练习</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;overscroll-behavior:none}
 body{background:#f2f4f8;color:#172033;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;line-height:1.55;font-size:15px;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0}
 button:disabled{cursor:default}
@@ -65,7 +65,8 @@ button:disabled{cursor:default}
 .quiz-progress-wrap{flex:1;min-width:0}
 .quiz-progress{height:6px;background:#e5e7ef;border-radius:99px;overflow:hidden}
 .quiz-progress-bar{height:100%;background:#4f46e5;border-radius:99px;transition:width .25s}
-.quiz-count{font-size:12px;color:#8a91a3;margin-top:5px}
+.quiz-count{font-size:12px;color:#8a91a3;margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.quiz-lock-badge{font-size:10px;color:#8a91a3;background:#f1f2f7;border-radius:99px;padding:1px 6px;line-height:1.5;white-space:nowrap}
 .quiz-mode-badge{font-size:12px;color:#4f46e5;background:#eef0ff;padding:4px 10px;border-radius:99px;white-space:nowrap}
 .quiz-settings-btn{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:15px;color:#4b5563;border:1px solid #e3e6ee;flex:none}
 .quiz-exam-btn{font-size:12px;color:#4f46e5;background:#eef0ff;border-radius:99px;padding:5px 11px;white-space:nowrap;font-weight:600}
@@ -753,6 +754,8 @@ let state = {
 let lastView = null;
 let settingsReturn = 'home';
 let autoNextTimer = null;
+let navPageLocked = false;
+let navLockReleasing = false;
 
 /* ---- 答题进度持久化 ---- */
 function saveSession(){
@@ -863,6 +866,7 @@ function render(){
   if(lastView !== v){ window.scrollTo(0, 0); }
   lastView = v;
   if(state.quiz && (state.view === 'quiz' || state.view === 'selfgrade' || state.view === 'result')) saveSession();
+  syncPageLock();
 }
 function renderEmpty(){
   return `<div class="page">
@@ -1119,7 +1123,7 @@ function renderQuiz(){
       <button class="icon-btn" onclick="quitQuiz()" title="返回首页">←</button>
       <div class="quiz-progress-wrap">
         <div class="quiz-progress"><div class="quiz-progress-bar" style="width:${pct}%"></div></div>
-        <div class="quiz-count">第 ${i+1} / ${total} 题</div>
+        <div class="quiz-count">第 ${i+1} / ${total} 题 <span class="quiz-lock-badge" title="答题期间已锁定页面，点左上角返回">🔒 已锁定</span></div>
       </div>
       <button class="quiz-reset-btn" onclick="resetQuizConfirm()" title="重置本轮答题进度">重置</button>
       ${qz.exam ? `<button class="quiz-exam-btn" onclick="submitExam()">交卷</button>` : ''}
@@ -1523,6 +1527,28 @@ function gradeShort(ok){
 function clearAutoNext(){
   if(autoNextTimer){ clearTimeout(autoNextTimer); autoNextTimer = null; }
 }
+function quizPageShouldLock(){
+  if(!state.quiz) return false;
+  if(state.view === 'quiz' || state.view === 'selfgrade') return true;
+  return state.view === 'settings' && settingsReturn === 'quiz';
+}
+function syncPageLock(){
+  const want = quizPageShouldLock();
+  if(want && !navPageLocked){
+    try{ history.pushState({ tikuLock: true }, ''); navPageLocked = true; }catch(e){}
+  } else if(!want && navPageLocked && !navLockReleasing){
+    navPageLocked = false;
+    navLockReleasing = true;
+    try{ history.back(); }catch(e){ navLockReleasing = false; }
+  }
+}
+window.addEventListener('popstate', () => {
+  if(navLockReleasing){ navLockReleasing = false; return; }
+  if(quizPageShouldLock()){
+    try{ history.pushState({ tikuLock: true }, ''); }catch(e){}
+    toast('答题页已锁定，防止误滑退出');
+  }
+});
 function scheduleAutoNext(qz, idx){
   clearAutoNext();
   if(!getSettings().autoNext) return;
@@ -1530,7 +1556,7 @@ function scheduleAutoNext(qz, idx){
     autoNextTimer = null;
     if(state.view !== 'quiz' || state.quiz !== qz || qz.idx !== idx) return;
     nextQuestion(true);
-  }, 700);
+  }, 300);
 }
 function initQuizNav(qz){
   if(!qz) return;
@@ -1723,7 +1749,9 @@ document.addEventListener('touchstart', e => {
   if(state.view !== 'quiz' || !state.quiz || e.touches.length !== 1){ swipeStart = null; return; }
   const t = e.target;
   if(t && t.closest && t.closest('textarea,input,select')){ swipeStart = null; return; }
-  swipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+  const sx = e.touches[0].clientX;
+  if(sx < 28 || sx > window.innerWidth - 28){ swipeStart = null; return; }
+  swipeStart = { x: sx, y: e.touches[0].clientY, t: Date.now() };
 }, {passive:true});
 document.addEventListener('touchend', e => {
   if(!swipeStart || state.view !== 'quiz' || !state.quiz){ swipeStart = null; return; }
