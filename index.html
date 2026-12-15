@@ -23,6 +23,8 @@ button:disabled{cursor:default}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px}
 .brand .logo{font-size:20px}
 .ghost-btn{font-size:13px;color:#4b5563;border:1px solid #e3e6ee;background:#fff;border-radius:999px;padding:6px 12px}
+.top-actions{display:flex;align-items:center;gap:8px;flex:none}
+.top-actions .ghost-btn{padding:6px 10px;font-size:12px;white-space:nowrap}
 .card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 30px rgba(16,24,40,.05);margin-bottom:14px}
 .bank-card{padding:16px 18px}
 .bank-name{font-size:17px;font-weight:700;word-break:break-word}
@@ -65,6 +67,7 @@ button:disabled{cursor:default}
 .quiz-progress-bar{height:100%;background:#4f46e5;border-radius:99px;transition:width .25s}
 .quiz-count{font-size:12px;color:#8a91a3;margin-top:5px}
 .quiz-mode-badge{font-size:12px;color:#4f46e5;background:#eef0ff;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.quiz-settings-btn{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:15px;color:#4b5563;border:1px solid #e3e6ee;flex:none}
 .quiz-exam-btn{font-size:12px;color:#4f46e5;background:#eef0ff;border-radius:99px;padding:5px 11px;white-space:nowrap;font-weight:600}
 .quiz-reset-btn{font-size:12px;color:#b91c1c;background:#fdeeee;border-radius:99px;padding:5px 9px;white-space:nowrap;font-weight:600;flex:none}
 .resume-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
@@ -223,18 +226,36 @@ function toast(msg){
 /* ============ 存储 ============ */
 let DB = loadDB();
 function loadDB(){
+  const def = { autoNext:false, jumpMode:'seq', shuffleOptions:false };
   try{
     const d = JSON.parse(localStorage.getItem(LS_KEY));
     if(d && d.banks && typeof d.banks === 'object'){
       if(!d.sessions || typeof d.sessions !== 'object') d.sessions = {};
       if(!d.subjectCurrent || typeof d.subjectCurrent !== 'object') d.subjectCurrent = {};
+      if(!d.settings || typeof d.settings !== 'object') d.settings = {};
+      if(typeof d.settings.autoNext !== 'boolean') d.settings.autoNext = def.autoNext;
+      if(d.settings.jumpMode !== 'random') d.settings.jumpMode = def.jumpMode;
+      if(typeof d.settings.shuffleOptions !== 'boolean') d.settings.shuffleOptions = def.shuffleOptions;
       return d;
     }
   }catch(e){}
-  return { banks:{}, currentId:null, wrong:{}, stats:{}, sessions:{}, subjectCurrent:{} };
+  return { banks:{}, currentId:null, wrong:{}, stats:{}, sessions:{}, subjectCurrent:{}, settings:def };
 }
 function saveDB(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }catch(e){ console.warn('保存失败', e); }
+}
+function getSettings(){
+  if(!DB.settings || typeof DB.settings !== 'object') DB.settings = {};
+  if(typeof DB.settings.autoNext !== 'boolean') DB.settings.autoNext = false;
+  if(DB.settings.jumpMode !== 'random') DB.settings.jumpMode = 'seq';
+  if(typeof DB.settings.shuffleOptions !== 'boolean') DB.settings.shuffleOptions = false;
+  return DB.settings;
+}
+function setSetting(key, val){
+  const st = getSettings();
+  st[key] = val;
+  saveDB();
+  render();
 }
 function curBank(){
   if(!DB.currentId) return null;
@@ -257,6 +278,7 @@ function saveBank(bank){
 }
 function switchBank(id){
   if(!DB.banks[id]) return;
+  clearAutoNext();
   DB.currentId = id;
   const bank = DB.banks[id];
   if(!DB.subjectCurrent) DB.subjectCurrent = {};
@@ -435,6 +457,39 @@ function normalizeBank(obj){
     if(q && !seen.has(q.id)){ seen.add(q.id); questions.push(q); }
   }
   return { name, subject, questions };
+}
+
+/* ---- 选项乱序（练习/考试通用） ---- */
+function remapAnswerForOrder(q, order){
+  if(!q || (q.type !== 'single' && q.type !== 'multi')) return q.answer;
+  const old = String(q.answer == null ? '' : q.answer).split('');
+  const out = [];
+  order.forEach((origIdx, newIdx) => {
+    const oldLetter = String.fromCharCode(65 + origIdx);
+    if(old.includes(oldLetter)) out.push(String.fromCharCode(65 + newIdx));
+  });
+  return out.sort().join('');
+}
+function applyOptionOrder(q, order){
+  if(!q || !Array.isArray(q.options) || !Array.isArray(order) || order.length !== q.options.length) return q;
+  const newOptions = order.map(idx => q.options[idx]);
+  const newAnswer = (q.type === 'single' || q.type === 'multi') ? remapAnswerForOrder(q, order) : q.answer;
+  return Object.assign({}, q, { options:newOptions, answer:newAnswer });
+}
+function prepareQuizQuestions(list){
+  const st = getSettings();
+  const optOrders = [];
+  const prepared = list.map(q => {
+    if(st.shuffleOptions && (q.type === 'single' || q.type === 'multi') && Array.isArray(q.options) && q.options.length > 1){
+      const order = q.options.map((_, idx) => idx);
+      shuffle(order);
+      optOrders.push(order);
+      return applyOptionOrder(q, order);
+    }
+    optOrders.push(null);
+    return q;
+  });
+  return { list:prepared, optOrders };
 }
 
 /* ---- 文本切块 ---- */
@@ -696,6 +751,8 @@ let state = {
   result: null
 };
 let lastView = null;
+let settingsReturn = 'home';
+let autoNextTimer = null;
 
 /* ---- 答题进度持久化 ---- */
 function saveSession(){
@@ -713,7 +770,11 @@ function saveSession(){
       answers: qz.answers || {}, submitted: qz.submitted || {}, results: qz.results || {},
       startAt: qz.startAt || Date.now(), exam: !!qz.exam, review: !!qz.review,
       selfList: Array.isArray(qz.selfList) ? qz.selfList.slice() : undefined,
-      selfPos: qz.selfPos || 0
+      selfPos: qz.selfPos || 0,
+      optOrders: Array.isArray(qz.optOrders) ? qz.optOrders.map(o => Array.isArray(o) ? o.slice() : null) : [],
+      visited: Array.isArray(qz.visited) ? qz.visited.slice() : [qz.idx || 0],
+      hist: Array.isArray(qz.hist) ? qz.hist.slice() : [qz.idx || 0],
+      histPos: Number.isFinite(Number(qz.histPos)) ? Number(qz.histPos) : 0
     },
     result: state.result || null,
     updatedAt: Date.now()
@@ -731,17 +792,29 @@ function restoreSession(bank){
   const byId = {};
   bank.questions.forEach(q => { byId[q.id] = q; });
   const listIds = s.quiz.listIds || [];
-  const list = listIds.map(id => byId[id]);
+  const optOrders = Array.isArray(s.quiz.optOrders) ? s.quiz.optOrders : [];
+  const list = listIds.map((id, idx) => {
+    const q = byId[id];
+    const order = optOrders[idx];
+    return (q && Array.isArray(order)) ? applyOptionOrder(q, order) : q;
+  });
   if(!list.length || list.some(q => !q)){
     if(DB.sessions && DB.sessions[bank.id]){ delete DB.sessions[bank.id]; saveDB(); }
     return false;
   }
+  const restoredIdx = Math.min(Math.max(0, Number(s.quiz.idx) || 0), list.length - 1);
+  const hist = (Array.isArray(s.quiz.hist) ? s.quiz.hist : []).filter(n => Number.isInteger(n) && n >= 0 && n < list.length);
+  if(!hist.length) hist.push(restoredIdx);
+  const histPos = Math.min(Math.max(0, Number(s.quiz.histPos) || 0), hist.length - 1);
+  const visited = [...new Set((Array.isArray(s.quiz.visited) ? s.quiz.visited : []).filter(n => Number.isInteger(n) && n >= 0 && n < list.length))];
+  if(!visited.includes(restoredIdx)) visited.push(restoredIdx);
   state.quiz = {
-    list, idx: Math.min(Math.max(0, Number(s.quiz.idx) || 0), list.length - 1),
+    list, optOrders, idx: restoredIdx,
     answers: s.quiz.answers || {}, submitted: s.quiz.submitted || {}, results: s.quiz.results || {},
     startAt: s.quiz.startAt || Date.now(), exam: !!s.quiz.exam, review: !!s.quiz.review,
     selfList: Array.isArray(s.quiz.selfList) ? s.quiz.selfList : undefined,
-    selfPos: Number(s.quiz.selfPos) || 0
+    selfPos: Number(s.quiz.selfPos) || 0,
+    visited, hist, histPos
   };
   state.result = s.result || null;
   if(s.config && typeof s.config === 'object'){
@@ -758,6 +831,7 @@ function restoreSession(bank){
   return true;
 }
 function clearCurrentSession(){
+  clearAutoNext();
   const bank = curBank();
   if(bank && DB.sessions) delete DB.sessions[bank.id];
   state.quiz = null;
@@ -781,6 +855,7 @@ function render(){
     case 'import': html = renderImport(); break;
     case 'banks': html = renderBanks(); break;
     case 'selfgrade': html = renderSelfGrade(); break;
+    case 'settings': html = renderSettings(); break;
     default: html = renderHome(bank);
   }
   $app.innerHTML = html;
@@ -825,7 +900,10 @@ function renderHome(bank){
   return `<div class="page">
     <header class="topbar">
       <div class="brand"><span class="logo">📖</span><span>刷题</span></div>
-      <button class="ghost-btn" onclick="openBanks()">题库管理</button>
+      <div class="top-actions">
+        <button class="ghost-btn" onclick="openSettings()">⚙ 设置</button>
+        <button class="ghost-btn" onclick="openBanks()">题库管理</button>
+      </div>
     </header>
 
     <div class="subject-bar">
@@ -901,6 +979,41 @@ function renderHome(bank){
       </button>
     </div>
     <div class="stats-line">累计答题 ${st.answered} 题 · 正确率 ${rate}%</div>
+  </div>`;
+}
+
+function renderSettings(){
+  const st = getSettings();
+  return `<div class="page">
+    <header class="topbar">
+      <button class="icon-btn" onclick="closeSettings()">←</button>
+      <div class="brand" style="font-size:17px">⚙ 设置</div>
+      <span style="width:36px"></span>
+    </header>
+    <div class="card">
+      <div class="sec-title" style="margin-top:0">答完自动跳下一题</div>
+      <div class="seg">
+        <button class="seg-btn ${st.autoNext ? 'on' : ''}" onclick="setSetting('autoNext', true)">开</button>
+        <button class="seg-btn ${!st.autoNext ? 'on' : ''}" onclick="setSetting('autoNext', false)">关</button>
+      </div>
+      <div class="hint" style="text-align:left">练习单选/判断选完、练习多选提交后、考试单选/判断选完会自动跳到下一题；考试多选、填空、简答需要手动点下一题。</div>
+
+      <div class="sec-title">题目跳转</div>
+      <div class="seg">
+        <button class="seg-btn ${st.jumpMode === 'seq' ? 'on' : ''}" onclick="setSetting('jumpMode', 'seq')">顺序跳转</button>
+        <button class="seg-btn ${st.jumpMode === 'random' ? 'on' : ''}" onclick="setSetting('jumpMode', 'random')">随机跳转</button>
+      </div>
+      <div class="hint" style="text-align:left">顺序：下一题按题号顺序；随机：下一题随机跳到还没看过的题，上一题按浏览记录返回。</div>
+
+      <div class="sec-title">打乱选项</div>
+      <div class="seg">
+        <button class="seg-btn ${st.shuffleOptions ? 'on' : ''}" onclick="setSetting('shuffleOptions', true)">开</button>
+        <button class="seg-btn ${!st.shuffleOptions ? 'on' : ''}" onclick="setSetting('shuffleOptions', false)">关</button>
+      </div>
+      <div class="hint" style="text-align:left">练习和考试都生效；每次开始新一轮时打乱选项顺序，已保存的进度保持原来的顺序。</div>
+
+      <button class="primary-btn" style="margin-top:18px" onclick="closeSettings()">完成</button>
+    </div>
   </div>`;
 }
 
@@ -985,20 +1098,21 @@ function renderQuiz(){
     </div>`;
   }
 
-  // 底部操作
+  // 底部操作：上一题 / 下一题始终可用；练习选完自动下一题在设置里开
+  const st = getSettings();
+  const seqLast = st.jumpMode === 'seq' && last;
   let actions = '';
-  if(qz.exam){
-    actions = `<div class="nav-row">
-      <button class="secondary-btn" onclick="prevQ()" ${i===0?'disabled':''}>上一题</button>
-      ${last
-        ? `<button class="primary-btn" onclick="submitExam()">交卷</button>`
-        : `<button class="secondary-btn" onclick="nextQ()">下一题</button>`}
-    </div>`;
-  } else if(showResult){
-    actions = `<div class="quiz-actions">
-      <button class="primary-btn" onclick="nextQuestion()">${last ? '查看结果 →' : '下一题 →'}</button>
-    </div>`;
+  let nextHtml = '';
+  if(qz.exam && seqLast){
+    nextHtml = `<button class="primary-btn" onclick="submitExam()">交卷</button>`;
+  } else {
+    const nextLabel = (!qz.exam && seqLast) ? '查看结果 →' : '下一题 →';
+    nextHtml = `<button class="primary-btn" onclick="nextQuestion()">${nextLabel}</button>`;
   }
+  actions = `<div class="nav-row">
+    <button class="secondary-btn" onclick="prevQ()" ${canGoPrev() ? '' : 'disabled'}>← 上一题</button>
+    ${nextHtml}
+  </div>`;
 
   return `<div class="page quiz-page">
     <header class="quiz-head">
@@ -1009,6 +1123,7 @@ function renderQuiz(){
       </div>
       <button class="quiz-reset-btn" onclick="resetQuizConfirm()" title="重置本轮答题进度">重置</button>
       ${qz.exam ? `<button class="quiz-exam-btn" onclick="submitExam()">交卷</button>` : ''}
+      <button class="quiz-settings-btn" onclick="openSettings()" title="设置">⚙</button>
       <span class="quiz-mode-badge">${qz.review ? '错题复习' : (qz.exam ? '考试' : '练习')}</span>
     </header>
 
@@ -1219,10 +1334,17 @@ function renderImport(){
 }
 
 /* ============ 动作 ============ */
-function goHome(){ state.view = 'home'; render(); }
+function goHome(){ clearAutoNext(); state.view = 'home'; render(); }
 function openWrong(){ if(!curBank()) return; state.view = 'wrong'; render(); }
 function openBanks(){ state.view = 'banks'; render(); }
 function openImport(){ state.view = 'import'; render(); }
+function openSettings(){ clearAutoNext(); settingsReturn = state.view; state.view = 'settings'; render(); }
+function closeSettings(){
+  clearAutoNext();
+  state.view = (settingsReturn && settingsReturn !== 'settings') ? settingsReturn : 'home';
+  if(state.view === 'quiz' && !state.quiz) state.view = 'home';
+  render();
+}
 
 function toggleType(t){
   if(!t){ state.config.types = []; render(); return; }
@@ -1244,15 +1366,18 @@ function startQuiz(){
 }
 function createQuiz(){
   const bank = curBank(); if(!bank) return;
+  clearAutoNext();
   const types = state.config.types;
   let pool = bank.questions.filter(q => !types.length || types.includes(q.type));
   if(!pool.length) return toast('当前筛选下没有题目');
   pool = pool.slice();
   if(state.config.count !== 'all') pool = pool.slice(0, Number(state.config.count));
   if(state.config.order === 'random') shuffle(pool);
+  const prep = prepareQuizQuestions(pool);
   state.quiz = {
-    list: pool, idx: 0, answers: {}, submitted: {}, results: {},
-    startAt: Date.now(), exam: state.config.mode === 'exam', review: false
+    list: prep.list, optOrders: prep.optOrders, idx: 0, answers: {}, submitted: {}, results: {},
+    startAt: Date.now(), exam: state.config.mode === 'exam', review: false,
+    visited: [0], hist: [0], histPos: 0
   };
   state.result = null;
   state.view = 'quiz';
@@ -1264,6 +1389,7 @@ function restartQuiz(){
 }
 function resetQuizConfirm(){
   if(!confirm('重置当前答题进度？已作答内容和本轮成绩会清空；题库、错题本和累计统计不受影响。')) return;
+  clearAutoNext();
   clearCurrentSession();
   state.view = 'home';
   render();
@@ -1271,9 +1397,11 @@ function resetQuizConfirm(){
 }
 function startWrongReviewWith(list){
   clearCurrentSession();
+  const prep = prepareQuizQuestions(list.slice());
   state.quiz = {
-    list: list.slice(), idx: 0, answers: {}, submitted: {}, results: {},
-    startAt: Date.now(), exam: false, review: true
+    list: prep.list, optOrders: prep.optOrders, idx: 0, answers: {}, submitted: {}, results: {},
+    startAt: Date.now(), exam: false, review: true,
+    visited: [0], hist: [0], histPos: 0
   };
   state.view = 'quiz';
   render();
@@ -1292,7 +1420,7 @@ function reviewRoundWrong(){
   if(!list.length) return toast('本轮没有错题');
   startWrongReviewWith(list);
 }
-function quitQuiz(){ saveSession(); state.quiz = null; state.result = null; state.view = 'home'; render(); }
+function quitQuiz(){ clearAutoNext(); saveSession(); state.quiz = null; state.result = null; state.view = 'home'; render(); }
 
 function saveShort(v){ if(state.quiz){ state.quiz.answers[state.quiz.idx] = v; saveSession(); } }
 
@@ -1310,8 +1438,13 @@ function selectOpt(val){
     return;
   }
   qz.answers[i] = val;
-  if(qz.exam){ render(); return; }
+  if(qz.exam){
+    render();
+    if(getSettings().autoNext) scheduleAutoNext(qz, i);
+    return;
+  }
   finalizePractice(i);
+  if(getSettings().autoNext) scheduleAutoNext(qz, i);
 }
 function submitCurrent(){
   const qz = state.quiz; if(!qz) return;
@@ -1321,6 +1454,7 @@ function submitCurrent(){
   if(q.type === 'multi'){
     if(!ans) return toast('至少选一项');
     finalizePractice(i);
+    if(getSettings().autoNext) scheduleAutoNext(qz, i);
   } else if(q.type === 'fill'){
     if(!ans) return toast('请先填写答案');
     finalizePractice(i);
@@ -1386,21 +1520,94 @@ function gradeShort(ok){
   else if(qz.review) removeWrong(q.id);
   render();
 }
-function nextQ(){
-  const qz = state.quiz; if(!qz) return;
-  if(qz.idx < qz.list.length - 1){ qz.idx++; window.scrollTo(0, 0); render(); }
+function clearAutoNext(){
+  if(autoNextTimer){ clearTimeout(autoNextTimer); autoNextTimer = null; }
+}
+function scheduleAutoNext(qz, idx){
+  clearAutoNext();
+  if(!getSettings().autoNext) return;
+  autoNextTimer = setTimeout(() => {
+    autoNextTimer = null;
+    if(state.view !== 'quiz' || state.quiz !== qz || qz.idx !== idx) return;
+    nextQuestion(true);
+  }, 700);
+}
+function initQuizNav(qz){
+  if(!qz) return;
+  if(!Array.isArray(qz.visited)) qz.visited = [qz.idx || 0];
+  if(!Array.isArray(qz.hist) || !qz.hist.length) qz.hist = [qz.idx || 0];
+  if(typeof qz.histPos !== 'number' || qz.histPos < 0 || qz.histPos >= qz.hist.length) qz.histPos = qz.hist.length - 1;
+}
+function canGoPrev(){
+  const qz = state.quiz; if(!qz) return false;
+  initQuizNav(qz);
+  return qz.histPos > 0;
+}
+function goToQuizIndex(target){
+  const qz = state.quiz; if(!qz || target < 0 || target >= qz.list.length) return;
+  initQuizNav(qz);
+  if(qz.histPos < qz.hist.length - 1) qz.hist = qz.hist.slice(0, qz.histPos + 1);
+  qz.hist.push(target);
+  qz.histPos = qz.hist.length - 1;
+  qz.idx = target;
+  if(!qz.visited.includes(target)) qz.visited.push(target);
+  clearAutoNext();
+  window.scrollTo(0, 0);
+  render();
+}
+function isQuestionDone(qz, i){
+  const q = qz.list[i]; if(!q) return false;
+  if(qz.exam){
+    const a = qz.answers[i];
+    return a !== undefined && a !== null && String(a).trim() !== '';
+  }
+  return qz.submitted[i] === true;
+}
+function pickRandomNext(qz){
+  const total = qz.list.length;
+  const visited = Array.isArray(qz.visited) ? qz.visited : [];
+  let pool = [];
+  for(let i = 0; i < total; i++){
+    if(i !== qz.idx && !visited.includes(i)) pool.push(i);
+  }
+  if(!pool.length){
+    for(let i = 0; i < total; i++){
+      if(i !== qz.idx && !isQuestionDone(qz, i)) pool.push(i);
+    }
+  }
+  if(!pool.length) return -1;
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 function prevQ(){
   const qz = state.quiz; if(!qz) return;
-  if(qz.idx > 0){ qz.idx--; window.scrollTo(0, 0); render(); }
+  initQuizNav(qz);
+  if(qz.histPos <= 0) return;
+  clearAutoNext();
+  qz.histPos--;
+  qz.idx = qz.hist[qz.histPos];
+  if(!qz.visited.includes(qz.idx)) qz.visited.push(qz.idx);
+  window.scrollTo(0, 0);
+  render();
 }
-function nextQuestion(){
+function nextQuestion(auto){
   const qz = state.quiz; if(!qz) return;
-  if(qz.idx < qz.list.length - 1){ qz.idx++; window.scrollTo(0, 0); render(); }
-  else finishQuiz();
+  clearAutoNext();
+  const st = getSettings();
+  if(st.jumpMode === 'random'){
+    const target = pickRandomNext(qz);
+    if(target >= 0){ goToQuizIndex(target); return; }
+    if(qz.exam){ if(!auto) toast('题目都看完了，点右上角交卷'); return; }
+    finishQuiz();
+    return;
+  }
+  if(qz.idx < qz.list.length - 1){ goToQuizIndex(qz.idx + 1); return; }
+  if(qz.exam){ if(!auto) toast('已经是最后一题，点右上角交卷'); return; }
+  finishQuiz();
 }
+function nextQ(){ nextQuestion(); }
 function submitExam(){
   const qz = state.quiz; if(!qz) return;
+  clearAutoNext();
   qz.list.forEach((q, i) => {
     if(q.type === 'short') return;
     qz.results[i] = judgeQ(q, qz.answers[i] || '');
@@ -1422,6 +1629,7 @@ function examSelfGrade(ok){
 }
 function finishQuiz(){
   const qz = state.quiz; if(!qz) return;
+  clearAutoNext();
   const total = qz.list.length;
   if(qz.exam){
     for(let i=0;i<total;i++){
@@ -1507,6 +1715,32 @@ function doImport(){
   render();
   toast(`已导入 ${bank.questions.length} 道题`);
 }
+
+/* ============ 左右滑动切题 ============ */
+let swipeStart = null;
+let lastSwipeTs = 0;
+document.addEventListener('touchstart', e => {
+  if(state.view !== 'quiz' || !state.quiz || e.touches.length !== 1){ swipeStart = null; return; }
+  const t = e.target;
+  if(t && t.closest && t.closest('textarea,input,select')){ swipeStart = null; return; }
+  swipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+}, {passive:true});
+document.addEventListener('touchend', e => {
+  if(!swipeStart || state.view !== 'quiz' || !state.quiz){ swipeStart = null; return; }
+  const t = e.changedTouches && e.changedTouches[0];
+  if(!t){ swipeStart = null; return; }
+  const dx = t.clientX - swipeStart.x;
+  const dy = t.clientY - swipeStart.y;
+  const dt = Date.now() - swipeStart.t;
+  swipeStart = null;
+  if(dt > 900 || Math.abs(dx) < 60) return;
+  if(Math.abs(dy) > Math.abs(dx) * 0.75) return;
+  lastSwipeTs = Date.now();
+  if(dx < 0) nextQuestion(); else prevQ();
+}, {passive:true});
+document.addEventListener('click', e => {
+  if(Date.now() - lastSwipeTs < 350){ e.preventDefault(); e.stopPropagation(); }
+}, true);
 
 /* ============ 初始化 ============ */
 function init(){
