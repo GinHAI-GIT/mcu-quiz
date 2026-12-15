@@ -1,4 +1,4 @@
-const CACHE = 'mcu-quiz-v2';
+const CACHE = 'mcu-quiz-v3';
 const ASSETS = [
   './',
   './index.html',
