@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.17-4",
-  "androidVersionCode": 6,
-  "androidVersionName": "1.5",
-  "notes": "对照五套试卷核对：修正 PCB E卷 I/O 填空、内部版层、工程变化订单题干等题面；清理单片机抓取题干笔误",
+  "version": "2026.12.17-5",
+  "androidVersionCode": 7,
+  "androidVersionName": "1.6",
+  "notes": "新增：检测到新版本时自动弹出更新提示；新设备首次打开显示一次性使用公告（5秒后可关闭）。包含题库核对修正。",
   "apkUrl": "https://ginhai-git.github.io/mcu-quiz/mcu-quiz.apk",
   "pageUrl": "https://ginhai-git.github.io/mcu-quiz/"
 }
