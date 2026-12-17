@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.17-2",
-  "androidVersionCode": 4,
-  "androidVersionName": "1.3",
-  "notes": "按标准答案修正 PCB 填空题答案与题干空位，并复核 PCB 单选题、判断题和简答题",
+  "version": "2026.12.17-3",
+  "androidVersionCode": 5,
+  "androidVersionName": "1.4",
+  "notes": "PCB 填空题按原卷一题多空展示，所有红色答案都作为空位分别填写；修复填空判分与旧题库迁移",
   "apkUrl": "https://ginhai-git.github.io/mcu-quiz/mcu-quiz.apk",
   "pageUrl": "https://ginhai-git.github.io/mcu-quiz/"
 }
