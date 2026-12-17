@@ -1,4 +1,4 @@
-const CACHE = 'mcu-quiz-v7';
+const CACHE = 'mcu-quiz-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -30,6 +30,12 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  // 版本号永远走网络，保证「检查更新」拿到的是最新值
+  if (url.pathname.endsWith('/version.json')) {
+    event.respondWith(fetch(req, { cache: 'no-store' }));
+    return;
+  }
 
   const isDoc = req.mode === 'navigate' || req.destination === 'document';
 
