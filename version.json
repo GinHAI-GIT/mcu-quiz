@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.17-1",
-  "androidVersionCode": 3,
-  "androidVersionName": "1.2",
-  "notes": "新增 PCB设计 5 套试卷及总体题库；全部题目加入详细解析和错因分析",
+  "version": "2026.12.17-2",
+  "androidVersionCode": 4,
+  "androidVersionName": "1.3",
+  "notes": "按标准答案修正 PCB 填空题答案与题干空位，并复核 PCB 单选题、判断题和简答题",
   "apkUrl": "https://ginhai-git.github.io/mcu-quiz/mcu-quiz.apk",
   "pageUrl": "https://ginhai-git.github.io/mcu-quiz/"
 }
