@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4f46e5">
+<link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="单片机刷题">
-<title>刷题 · 在线练习</title>
+<meta name="apple-mobile-web-app-title" content="题喵喵">
+<title>题喵喵 · 在线题库</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;overscroll-behavior:none}
@@ -59,7 +60,8 @@ button:disabled{cursor:default}
 .quick-num{font-size:11px;color:#b91c1c;font-weight:600}
 .stats-line{text-align:center;font-size:12px;color:#9aa1b2;padding:4px 0 0}
 .apk-line{text-align:center;margin-top:14px}
-.apk-line a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:13px;font-weight:600;color:#4f46e5;background:#fff;border:1px solid #e3e6ee;border-radius:999px;padding:8px 16px}
+.apk-line a,.apk-line .apk-pending{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:13px;font-weight:600;color:#4f46e5;background:#fff;border:1px solid #e3e6ee;border-radius:999px;padding:8px 16px}
+.apk-line .apk-pending{color:#6b7280;background:#f8fafc}
 .apk-tip{font-size:11px;color:#9aa1b2;margin-top:6px}
 
 /* quiz */
@@ -204,7 +206,84 @@ details.wrong-item[open] summary::before{content:"▾"}
 .app-modal-actions .primary-btn,.app-modal-actions .secondary-btn{flex:1;width:auto;padding:12px 10px;font-size:14px}
 @keyframes modalFade{from{opacity:0}to{opacity:1}}
 @keyframes modalPop{from{transform:translateY(8px) scale(.98);opacity:.6}to{transform:none;opacity:1}}
+
+/* ============ 题喵喵 · 书架首页 / 公告 / 反馈 ============ */
+.brand-logo{width:32px;height:32px;border-radius:10px;object-fit:cover;flex:none;box-shadow:0 2px 8px rgba(15,23,42,.18);border:1px solid rgba(255,255,255,.7)}
+.top-actions .notice-btn{padding:0;width:34px;height:34px;font-size:16px}
+.home-hero{display:flex;align-items:flex-end;justify-content:space-between;margin:4px 2px 10px;gap:10px}
+.home-hero h2{margin:0;font-size:20px;font-weight:800;letter-spacing:.01em}
+.home-hero p{margin:4px 0 0;font-size:12px;color:#8a91a3}
+.home-hero .tiny-note{font-size:11px;color:#9aa1b2;white-space:nowrap;padding-bottom:2px}
+.shelf-wrap{position:relative;margin-bottom:16px;padding:0 2px 0}
+.bookshelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px;align-items:end;padding:8px 12px 12px;border-radius:16px 16px 0 0;background:linear-gradient(180deg,#fbf7ef 0%,#f4ecdf 100%);border:1px solid #e9dfcf;border-bottom:none}
+.book-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:156px;padding:12px 11px 10px 18px;border-radius:8px 11px 11px 8px;background:linear-gradient(150deg,var(--c1,#4f46e5),var(--c2,#312e81));color:#fff;box-shadow:5px 7px 13px rgba(15,23,42,.22),inset 7px 0 0 rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.18);overflow:hidden;transition:transform .15s ease,box-shadow .15s ease;min-width:0}
+.book-card:active{transform:translateY(2px);box-shadow:3px 4px 8px rgba(15,23,42,.22)}
+.book-card.current{outline:2px solid #fbbf24;outline-offset:2px}
+.book-spine{position:absolute;left:0;top:0;bottom:0;width:11px;background:rgba(0,0,0,.14);box-shadow:inset -1px 0 0 rgba(255,255,255,.18);pointer-events:none}
+.book-top{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:10px;opacity:.9;gap:6px;white-space:nowrap}
+.book-emoji{font-size:24px;line-height:1.15;margin-top:8px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
+.book-title{margin-top:7px;font-size:13px;font-weight:800;line-height:1.35;word-break:break-word;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+.book-meta{margin-top:4px;font-size:10px;line-height:1.45;opacity:.85}
+.book-ribbon{position:absolute;right:8px;top:-1px;background:#fbbf24;color:#6b3a00;font-size:9px;font-weight:800;padding:2px 6px 5px;border-radius:0 0 5px 5px;box-shadow:0 2px 4px rgba(0,0,0,.12)}
+.shelf-plank{height:15px;margin:0 0 0;border-radius:0 0 10px 10px;background:linear-gradient(180deg,#bb8a59 0%,#946237 55%,#704623 100%);box-shadow:0 7px 12px rgba(111,69,36,.2),inset 0 1px 0 rgba(255,255,255,.25)}
+.shelf-foot{height:8px;margin:0 12px;border-radius:0 0 4px 4px;background:rgba(111,69,36,.14);filter:blur(2px)}
+.bank-pick{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid #e7e9f0;border-radius:12px;background:#fff;padding:11px 12px;margin-bottom:8px}
+.bank-pick.current{border-color:#4f46e5;background:#f5f6ff}
+.bank-pick-main{flex:1;min-width:0}
+.bank-pick-name{font-size:13px;font-weight:700;color:#1f2937;word-break:break-word}
+.bank-pick-meta{font-size:11px;color:#8a91a3;margin-top:2px}
+.bank-pick-go{font-size:12px;color:#4f46e5;font-weight:700;flex:none}
+.bank-card{border-top:3px solid #4f46e5}
+.bank-current-tag{display:inline-flex;align-items:center;font-size:11px;color:#4f46e5;background:#eef0ff;border-radius:99px;padding:2px 9px;font-weight:700;margin-bottom:8px}
+.sheet-back-hint{font-size:11px;color:#9aa1b2;text-align:center;margin-top:10px}
+
+/* 公告档案 / 使用说明 */
+.app-modal-title-row{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.app-modal-title-row .app-modal-title{margin-bottom:0}
+.app-modal-meta{font-size:12px;color:#9aa1b2;margin-bottom:12px}
+.app-modal-disclaimer{font-size:12px;line-height:1.75;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.guide-box{margin-top:12px;border:1px solid #e7e9f0;border-radius:12px;background:#fafbfc;padding:0 12px}
+.guide-box summary{cursor:pointer;font-size:13px;font-weight:700;color:#374151;padding:11px 0;list-style:none;display:flex;align-items:center;gap:6px}
+.guide-box summary::-webkit-details-marker{display:none}
+.guide-box summary::before{content:"▸";font-size:11px;color:#9aa1b2}
+.guide-box[open] summary::before{content:"▾"}
+.guide-box ol{margin:0;padding:0 0 10px 19px;font-size:12px;line-height:1.85;color:#5b6478}
+.guide-box li{margin:3px 0}
+.archive-list{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.archive-item{border:1px solid #e7e9f0;border-radius:12px;background:#fafbfc;padding:0 12px}
+.archive-item summary{cursor:pointer;list-style:none;padding:11px 0;font-size:13px;font-weight:700;color:#374151;display:flex;align-items:center;gap:8px}
+.archive-item summary::-webkit-details-marker{display:none}
+.archive-item summary::before{content:"▸";font-size:11px;color:#9aa1b2;flex:none}
+.archive-item[open] summary::before{content:"▾"}
+.archive-item .archive-date{font-size:11px;color:#9aa1b2;font-weight:500;margin-left:auto;white-space:nowrap}
+.archive-body{padding:0 0 12px;font-size:12px;line-height:1.8;color:#5b6478;white-space:pre-wrap;word-break:break-word;border-top:1px dashed #e7e9f0;padding-top:9px}
+
+/* 意见反馈 */
+.feedback-intro{font-size:12px;line-height:1.7;color:#6b7280;margin-bottom:10px}
+.feedback-form label{display:block;font-size:12px;font-weight:700;color:#4b5563;margin:10px 0 5px}
+.feedback-text{width:100%;min-height:88px;border:1.5px solid #e3e6ee;border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;line-height:1.65;resize:vertical;outline:none;background:#fff}
+.feedback-text:focus{border-color:#4f46e5;box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+.feedback-file{font-size:12px;color:#6b7280;width:100%}
+.feedback-files{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.feedback-file-item{display:flex;align-items:center;gap:8px;font-size:12px;color:#4b5563;background:#f7f8fa;border-radius:9px;padding:7px 9px;border:1px solid #eef0f5}
+.feedback-file-item .fname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feedback-file-item .fsize{color:#9aa1b2;font-size:11px;white-space:nowrap}
+.feedback-file-item .fremove{color:#b91c1c;font-size:11px;font-weight:600;flex:none}
+.feedback-status{font-size:12px;line-height:1.6;border-radius:10px;padding:9px 11px;margin-top:10px;display:none;white-space:pre-wrap}
+.feedback-status.ok{display:block;background:#e9f8ef;color:#15803d}
+.feedback-status.bad{display:block;background:#fdeeee;color:#b91c1c}
+.feedback-status.info{display:block;background:#eef4ff;color:#3b5bdb}
+.feedback-actions{display:flex;gap:9px;margin-top:14px}
+.feedback-actions .primary-btn,.feedback-actions .secondary-btn{flex:1;width:auto;padding:12px 8px;font-size:13px}
+.feedback-note{font-size:11px;color:#9aa1b2;line-height:1.65;margin-top:9px}
 @media (max-width:380px){
+  .book-card{min-height:146px;padding:11px 9px 9px 16px}
+  .book-title{font-size:12px}
+  .book-meta{font-size:9.5px}
+  .top-actions{gap:6px}
+  .top-actions .ghost-btn{padding:5px 8px;font-size:11px}
+  .brand{font-size:16px;gap:6px}
+  .brand-logo{width:28px;height:28px}
   .seg-btn{font-size:12px;padding:8px 2px}
   .quick-label{font-size:11px}
 }
@@ -218,9 +297,13 @@ details.wrong-item[open] summary::before{content:"▾"}
 const TYPE_LABEL = { single:'单选', multi:'多选', judge:'判断', fill:'填空', short:'简答' };
 const TYPE_ORDER = ['single','multi','judge','fill','short'];
 const LS_KEY = 'tiku_app_v1';
-const NOTICE_SEEN_KEY = 'tiku_notice_seen_v1';
-const NOTICE_PENDING_KEY = 'tiku_notice_pending_v1';
-const APP_VERSION = '2026.12.17-5';
+const NOTICE_VERSION_KEY = 'tiku_notice_version_v1';
+const APP_VERSION = '2026.12.17-6';
+const FEEDBACK_EMAIL = '3445397208@qq.com';
+const FEEDBACK_ENDPOINT = 'https://sendm8.com/f/3445397208@qq.com';
+const FEEDBACK_MAX_FILES = 3;
+const FEEDBACK_MAX_FILE_BYTES = 5 * 1024 * 1024;
+const FEEDBACK_MAX_TOTAL_BYTES = 10 * 1024 * 1024;
 const $app = document.getElementById('app');
 
 function esc(s){
@@ -254,23 +337,47 @@ function toast(msg){
   toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
-/* ============ 一次性公告 / 版本更新弹窗 ============ */
+/* ============ 公告 / 往期公告 / 使用说明 ============ */
+const DISCLAIMER_TEXT = '题喵喵为私人制作，仅供本人学习交流使用。未经制作人本人允许，禁止随意传播、转发、出售、复制或修改后二次发布。题目、答案与解析仅作学习参考，请以教材、老师讲解及学校考试要求为准。';
+const USAGE_GUIDE = [
+  '首页是书架：点击科目书本，再选择题库或试卷，就会切换到该题库。',
+  '在首页选择题型、答题顺序、题量和模式，然后点击“开始刷题”；进度会自动保存。',
+  '答题页左右滑动切换上一题 / 下一题；答题页已锁定，需要点左上角返回退出。',
+  '其他页面（设置、题库管理、导入、错题本和结果页等）左右滑动可返回上一页；题库选择等弹窗请点“取消”或“关闭”。',
+  '选择、判断、多选提交后立刻显示答案；填空和简答需提交后查看解析。简答可自评。',
+  '错题会自动进入错题本；首页可导入、管理、导出题库；设置里可以检查更新和提交意见反馈。',
+  '公告会在每个版本首次打开时弹出一次；首页右上角 📣 可查看往期公告和使用说明。'
+];
+const ANNOUNCEMENTS = [
+  { version:'2026.12.17-6', date:'2026-12-17', title:'题喵喵 · 网页预览版', body:'换上新的猫猫图标，软件改名为「题喵喵」。\n\n新增书架式首页、每个版本一次免责公告与使用说明、往期公告入口、全页面左右滑动返回，以及支持文字、图片、视频的意见反馈。\n\n本版本先发布网页预览，安卓 APP 待确认后再制作和推送。' },
+  { version:'2026.12.17-5', date:'2026-12-17', title:'v2026.12.17-5 · 公告与更新提示', body:'新增新版本更新提示；新设备首次打开显示一次性使用公告；安卓 APP 安装包安装完成后自动清理下载的安装包。' },
+  { version:'2026.12.17-4', date:'2026-12-17', title:'v2026.12.17-4 · 题目核对修正', body:'核对并修正 PCB 填空题、学习通题库中的细节与题目文本。' },
+  { version:'2026.12.17-3', date:'2026-12-17', title:'v2026.12.17-3 · PCB 多空填空', body:'PCB 填空题按原卷一题多空展示，每个空位独立填写，全部填对才算答对。' },
+  { version:'2026.12.17-2', date:'2026-12-17', title:'v2026.12.17-2 · 标准答案修正', body:'按标准答案修正 PCB 填空题答案与题干空位，并复核单选题、判断题和简答题。' },
+  { version:'2026.12.17-1', date:'2026-12-17', title:'v2026.12.17-1 · PCB 题库上线', body:'新增 PCB 设计 5 套试卷及总体题库，并为全部题目加入详细解析和错因分析。' }
+];
 function noticeStorageGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function noticeStorageSet(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ return false; } }
 function noticeStorageRemove(k){ try{ localStorage.removeItem(k); }catch(e){} }
-function hasPendingNotice(){
-  return noticeStorageGet(NOTICE_PENDING_KEY) === '1' && noticeStorageGet(NOTICE_SEEN_KEY) !== '1';
+function currentAnnouncement(){
+  return ANNOUNCEMENTS.find(a => a.version === APP_VERSION) || ANNOUNCEMENTS[0];
+}
+function guideHtml(){
+  return `<ol>${USAGE_GUIDE.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`;
 }
 function maybeShowNotice(){
-  if(!hasPendingNotice()) return false;
+  if(noticeStorageGet(NOTICE_VERSION_KEY) === APP_VERSION) return false;
   if(document.getElementById('notice-modal')) return true;
+  const ann = currentAnnouncement();
   const wrap = document.createElement('div');
   wrap.id = 'notice-modal'; wrap.className = 'app-modal';
   wrap.innerHTML = `<div class="app-modal-card" role="dialog" aria-modal="true" aria-labelledby="notice-title">
-    <div class="app-modal-icon">📢</div>
-    <div class="app-modal-title" id="notice-title">使用公告</div>
-    <div class="app-modal-body">本软件为私人制作，仅供本人学习使用。未经制作人本人允许，禁止随意传播、转发、出售或复制安装包。</div>
-    <div class="app-modal-note">请阅读 5 秒后关闭。本公告每个设备只显示一次。</div>
+    <div class="app-modal-title-row"><img class="brand-logo" src="./icon-192.png" alt="题喵喵图标"><div class="app-modal-title" id="notice-title">${esc(ann.title)}</div></div>
+    <div class="app-modal-meta">题喵喵 · v${esc(ann.version)}${ann.date ? ' · ' + esc(ann.date) : ''}</div>
+    <div class="app-modal-disclaimer">${esc(DISCLAIMER_TEXT)}</div>
+    <div class="app-modal-body">${esc(ann.body)}</div>
+    <details class="guide-box" open><summary>📖 使用说明</summary>${guideHtml()}</details>
+    <div class="app-modal-note">本公告每个版本首次打开时弹出一次；请阅读 5 秒后关闭。之后可在首页右上角 📣 查看往期公告。</div>
     <div class="app-modal-actions">
       <button class="primary-btn" id="notice-ok" onclick="closeNoticeModal()" disabled>请阅读公告（5 秒）</button>
     </div>
@@ -296,11 +403,158 @@ function maybeShowNotice(){
 function closeNoticeModal(){
   const btn = document.getElementById('notice-ok');
   if(!btn || btn.disabled) return;
-  noticeStorageSet(NOTICE_SEEN_KEY, '1');
-  noticeStorageRemove(NOTICE_PENDING_KEY);
+  noticeStorageSet(NOTICE_VERSION_KEY, APP_VERSION);
+  noticeStorageRemove('tiku_notice_seen_v1');
+  noticeStorageRemove('tiku_notice_pending_v1');
   const el = document.getElementById('notice-modal'); if(el) el.remove();
   if(noticeTimer){ clearInterval(noticeTimer); noticeTimer = null; }
   scheduleAutoUpdateCheck(1000);
+}
+function openAnnouncements(){
+  if(document.getElementById('archive-modal')) return;
+  const wrap = document.createElement('div');
+  wrap.id = 'archive-modal'; wrap.className = 'app-modal';
+  const list = ANNOUNCEMENTS.map(a => `<details class="archive-item">
+    <summary><span>${esc(a.title)}</span><span class="archive-date">v${esc(a.version)}${a.date ? ' · ' + esc(a.date) : ''}</span></summary>
+    <div class="archive-body">${esc(a.body)}</div>
+  </details>`).join('');
+  wrap.innerHTML = `<div class="app-modal-card" role="dialog" aria-modal="true" aria-labelledby="archive-title">
+    <div class="app-modal-title-row"><img class="brand-logo" src="./icon-192.png" alt="题喵喵图标"><div class="app-modal-title" id="archive-title">📣 往期公告</div></div>
+    <div class="app-modal-meta">题喵喵 · 往期版本公告与使用说明</div>
+    <div class="app-modal-disclaimer">${esc(DISCLAIMER_TEXT)}</div>
+    <details class="guide-box"><summary>📖 题喵喵使用说明</summary>${guideHtml()}</details>
+    <div class="archive-list">${list}</div>
+    <div class="app-modal-actions"><button class="primary-btn" onclick="closeAnnouncements()">关闭</button></div>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.addEventListener('click', e => { if(e.target === wrap) closeAnnouncements(); });
+}
+function closeAnnouncements(){
+  const el = document.getElementById('archive-modal'); if(el) el.remove();
+}
+
+/* ============ 意见反馈（文字 / 图片 / 视频） ============ */
+let feedbackFiles = [];
+function fmtFileSize(n){
+  if(n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + ' MB';
+  if(n >= 1024) return Math.round(n / 1024) + ' KB';
+  return n + ' B';
+}
+function setFeedbackStatus(msg, type){
+  const el = document.getElementById('feedback-status');
+  if(!el) return;
+  el.className = 'feedback-status' + (type ? ' ' + type : '');
+  el.textContent = msg || '';
+}
+function feedbackFilesHtml(){
+  if(!feedbackFiles.length) return '';
+  return feedbackFiles.map((f, i) => `<div class="feedback-file-item">
+    <span class="fname">${f.type && f.type.indexOf('video/') === 0 ? '🎬' : '🖼️'} ${esc(f.name)}</span>
+    <span class="fsize">${fmtFileSize(f.size)}</span>
+    <button type="button" class="fremove" onclick="removeFeedbackFile(${i})">删除</button>
+  </div>`).join('');
+}
+function renderFeedbackFiles(){
+  const el = document.getElementById('feedback-files');
+  if(el) el.innerHTML = feedbackFilesHtml();
+}
+function removeFeedbackFile(i){
+  if(i < 0 || i >= feedbackFiles.length) return;
+  feedbackFiles.splice(i, 1);
+  renderFeedbackFiles();
+  setFeedbackStatus('', '');
+}
+function addFeedbackFile(f){
+  if(!f) return;
+  const isImage = (f.type && f.type.indexOf('image/') === 0) || /\.(png|jpe?g|gif|webp|bmp|heic|heif)$/i.test(f.name || '');
+  const isVideo = (f.type && f.type.indexOf('video/') === 0) || /\.(mp4|mov|webm|3gp|mkv|avi)$/i.test(f.name || '');
+  if(!isImage && !isVideo){ setFeedbackStatus('只支持图片或视频文件：' + (f.name || '未命名'), 'bad'); return; }
+  if(feedbackFiles.some(x => x.name === f.name && x.size === f.size && x.lastModified === f.lastModified)) return;
+  if(feedbackFiles.length >= FEEDBACK_MAX_FILES){ setFeedbackStatus('最多添加 ' + FEEDBACK_MAX_FILES + ' 个文件。', 'bad'); return; }
+  if(f.size > FEEDBACK_MAX_FILE_BYTES){ setFeedbackStatus('单个文件不能超过 5MB：' + f.name, 'bad'); return; }
+  const total = feedbackFiles.reduce((n, x) => n + x.size, 0) + f.size;
+  if(total > FEEDBACK_MAX_TOTAL_BYTES){ setFeedbackStatus('图片/视频合计不能超过 10MB。', 'bad'); return; }
+  feedbackFiles.push(f);
+  renderFeedbackFiles();
+  setFeedbackStatus('', '');
+}
+function onFeedbackFiles(input){
+  const selected = Array.from(input.files || []);
+  input.value = '';
+  selected.forEach(addFeedbackFile);
+}
+function openFeedback(){
+  if(document.getElementById('feedback-modal')) return;
+  feedbackFiles = [];
+  const wrap = document.createElement('div');
+  wrap.id = 'feedback-modal'; wrap.className = 'app-modal';
+  wrap.innerHTML = `<div class="app-modal-card" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+    <div class="app-modal-title-row"><img class="brand-logo" src="./icon-192.png" alt="题喵喵图标"><div class="app-modal-title" id="feedback-title">💬 意见反馈</div></div>
+    <div class="app-modal-meta">发送到制作人的 QQ 邮箱 ${esc(FEEDBACK_EMAIL)}</div>
+    <div class="feedback-intro">遇到问题、想提建议，或者发现题目有错，都可以写在这里。支持文字、图片和视频。</div>
+    <div class="feedback-form">
+      <label for="feedback-text">反馈内容</label>
+      <textarea id="feedback-text" class="feedback-text" placeholder="写下你的反馈…"></textarea>
+      <label for="feedback-file">图片 / 视频（可选，最多 3 个）</label>
+      <input id="feedback-file" class="feedback-file" type="file" accept="image/*,video/*" multiple onchange="onFeedbackFiles(this)">
+      <div class="feedback-files" id="feedback-files"></div>
+      <div class="feedback-note">单个文件不超过 5MB，合计不超过 10MB。首次使用反馈时，${esc(FEEDBACK_EMAIL)} 会收到一封确认邮件，点击确认后反馈才会送达。</div>
+      <div class="feedback-status" id="feedback-status"></div>
+      <div class="feedback-actions">
+        <button class="secondary-btn" onclick="closeFeedback()">取消</button>
+        <button class="primary-btn" id="feedback-send" onclick="sendFeedback()">发送反馈</button>
+      </div>
+      <div class="feedback-note">如果网络发不出去，也可以直接发邮件到 <a href="mailto:${esc(FEEDBACK_EMAIL)}?subject=${encodeURIComponent('题喵喵意见反馈')}">${esc(FEEDBACK_EMAIL)}</a>。图片和视频会随反馈保存，通过站点提交后，通知邮件里会提供下载链接。</div>
+    </div>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.addEventListener('click', e => { if(e.target === wrap) closeFeedback(); });
+}
+function closeFeedback(){
+  const el = document.getElementById('feedback-modal'); if(el) el.remove();
+  feedbackFiles = [];
+}
+async function sendFeedback(){
+  const textEl = document.getElementById('feedback-text');
+  const btn = document.getElementById('feedback-send');
+  const text = textEl ? textEl.value.trim() : '';
+  if(!text && !feedbackFiles.length){ setFeedbackStatus('请先填写反馈内容，或至少添加一张图片/视频。', 'bad'); return; }
+  const total = feedbackFiles.reduce((n, f) => n + f.size, 0);
+  if(total > FEEDBACK_MAX_TOTAL_BYTES){ setFeedbackStatus('图片/视频合计超过 10MB，请减少文件或压缩后再试。', 'bad'); return; }
+  if(location.protocol === 'file:'){
+    setFeedbackStatus('当前是本地文件打开，无法联网发送。请用网址打开页面后提交反馈。', 'bad');
+    return;
+  }
+  if(btn){ btn.disabled = true; btn.textContent = '正在发送…'; }
+  setFeedbackStatus('正在发送反馈，请稍候…', 'info');
+  try{
+    const fd = new FormData();
+    fd.append('name', '题喵喵网页反馈');
+    fd.append('message', text || '（未填写文字，仅发送了图片/视频）');
+    fd.append('version', APP_VERSION);
+    fd.append('page', location.href);
+    fd.append('time', new Date().toLocaleString('zh-CN'));
+    feedbackFiles.forEach((f, i) => fd.append('attachment' + (i + 1), f, f.name));
+    const res = await fetch(FEEDBACK_ENDPOINT, { method:'POST', body:fd, headers:{ 'Accept':'application/json' } });
+    let data = {};
+    try{ data = await res.json(); }catch(e){}
+    if(!res.ok || !data.ok){
+      throw new Error((data.error && (data.error.message || data.error)) || data.message || ('HTTP ' + res.status));
+    }
+    const pending = !!data.pending || /confirm/i.test(data.message || '');
+    if(pending){
+      setFeedbackStatus('反馈已提交！这是第一次使用反馈通道，请到 QQ 邮箱打开确认邮件并点击确认；确认后这次反馈就会送达。', 'ok');
+    } else {
+      setFeedbackStatus('发送成功！反馈已送往制作人的 QQ 邮箱。', 'ok');
+    }
+    feedbackFiles = [];
+    renderFeedbackFiles();
+    if(textEl) textEl.value = '';
+    if(btn){ btn.disabled = false; btn.textContent = '继续发送'; }
+  }catch(e){
+    setFeedbackStatus('发送没有成功：' + (e.message || '网络错误') + '。可以稍后重试，或直接发邮件到 ' + FEEDBACK_EMAIL + '。', 'bad');
+    if(btn){ btn.disabled = false; btn.textContent = '发送反馈'; }
+  }
 }
 function scheduleAutoUpdateCheck(delay){
   clearTimeout(autoUpdateTimer);
@@ -870,6 +1124,7 @@ let noticeTimer = null;
 let autoUpdateTimer = null;
 let navPageLocked = false;
 let navLockReleasing = false;
+let navStack = [];
 
 /* ---- 答题进度持久化 ---- */
 function saveSession(){
@@ -962,8 +1217,11 @@ function render(){
   if(!bank){
     $app.innerHTML = renderEmpty();
     lastView = 'empty';
+    if(state.view === 'home') navStack = [];
+    syncPageLock();
     return;
   }
+  if(state.view === 'home') navStack = [];
   let html = '';
   switch(state.view){
     case 'quiz': html = renderQuiz(); break;
@@ -984,7 +1242,9 @@ function render(){
 }
 function renderEmpty(){
   return `<div class="page">
-    <div class="topbar"><div class="brand"><span class="logo">📖</span><span>刷题</span></div></div>
+    <div class="topbar"><div class="brand"><img class="brand-logo" src="./icon-192.png" alt="题喵喵"><span>题喵喵</span></div>
+      <div class="top-actions"><button class="icon-btn notice-btn" onclick="openAnnouncements()" title="往期公告" aria-label="往期公告">📣</button><button class="ghost-btn" onclick="openSettings()">⚙ 设置</button></div>
+    </div>
     <div class="card empty-card">
       <div class="empty-ico">📚</div>
       <div class="empty-title">还没有题库</div>
@@ -1003,6 +1263,47 @@ function wrongCount(){
   const w = DB.wrong[b.id] || {};
   return b.questions.filter(q => w[q.id]).length;
 }
+const BOOK_STYLES = [
+  { emoji:'📘', c1:'#4f46e5', c2:'#312e81' },
+  { emoji:'📗', c1:'#0f9d8a', c2:'#0f766e' },
+  { emoji:'📙', c1:'#e67e22', c2:'#b45309' },
+  { emoji:'📕', c1:'#e14b5a', c2:'#9f1239' },
+  { emoji:'📒', c1:'#7c3aed', c2:'#4c1d95' }
+];
+function closeShelfModal(){
+  const el = document.getElementById('shelf-modal'); if(el) el.remove();
+}
+function chooseShelfBank(id){
+  closeShelfModal();
+  switchBank(id);
+}
+function openShelf(subject){
+  if(!subject) return;
+  const banks = Object.values(DB.banks).filter(b => bankSubject(b) === subject).sort((a, b) => {
+    const aa = /全部题库/.test(a.name) ? 0 : 1;
+    const bb = /全部题库/.test(b.name) ? 0 : 1;
+    if(aa !== bb) return aa - bb;
+    return String(a.name).localeCompare(String(b.name), 'zh-CN');
+  });
+  if(!banks.length) return;
+  if(banks.length === 1){ switchBank(banks[0].id); return; }
+  if(document.getElementById('shelf-modal')) return;
+  const wrap = document.createElement('div');
+  wrap.id = 'shelf-modal'; wrap.className = 'app-modal';
+  wrap.innerHTML = `<div class="app-modal-card" role="dialog" aria-modal="true" aria-labelledby="shelf-title">
+    <div class="app-modal-title" id="shelf-title">📚 ${esc(subject)}</div>
+    <div class="app-modal-meta">选择题库或试卷</div>
+    <div class="archive-list">
+      ${banks.map(b => `<button class="bank-pick ${b.id === DB.currentId ? 'current' : ''}" data-bank-id="${esc(b.id)}" onclick="chooseShelfBank(this.dataset.bankId)">
+        <span class="bank-pick-main"><span class="bank-pick-name">${esc(b.name || '未命名题库')}</span><br><span class="bank-pick-meta">${b.questions.length} 题${b.id === DB.currentId ? ' · 当前使用' : ''}</span></span>
+        <span class="bank-pick-go">${b.id === DB.currentId ? '当前' : '选择 ›'}</span>
+      </button>`).join('')}
+    </div>
+    <div class="app-modal-actions"><button class="secondary-btn" onclick="closeShelfModal()">取消</button></div>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.addEventListener('click', e => { if(e.target === wrap) closeShelfModal(); });
+}
 function renderHome(bank){
   const counts = { single:0, multi:0, judge:0, fill:0, short:0 };
   bank.questions.forEach(q => { counts[q.type] = (counts[q.type] || 0) + 1; });
@@ -1017,21 +1318,41 @@ function renderHome(bank){
   const saved = getSavedSession(bank.id);
   return `<div class="page">
     <header class="topbar">
-      <div class="brand"><span class="logo">📖</span><span>刷题</span></div>
+      <div class="brand"><img class="brand-logo" src="./icon-192.png" alt="题喵喵"><span>题喵喵</span></div>
       <div class="top-actions">
+        <button class="icon-btn notice-btn" onclick="openAnnouncements()" title="往期公告" aria-label="往期公告">📣</button>
         <button class="ghost-btn" onclick="openSettings()">⚙ 设置</button>
         <button class="ghost-btn" onclick="openBanks()">题库管理</button>
       </div>
     </header>
 
-    <div class="subject-bar">
-      <span class="subject-label">科目</span>
-      <div class="chips">
-        ${subjectOrder().map((s, i) => `<button class="chip ${s === bankSubject(bank) ? 'on' : ''}" onclick="switchSubjectIndex(${i})">${esc(s)}</button>`).join('')}
+    <div class="home-hero">
+      <div><h2>我的书架</h2><p>点一本书，挑一个科目开始刷题</p></div>
+      <span class="tiny-note">${subjectOrder().length} 个科目</span>
+    </div>
+    <div class="shelf-wrap">
+      <div class="bookshelf">
+        ${subjectOrder().map((s, i) => {
+          const sBanks = Object.values(DB.banks).filter(b => bankSubject(b) === s);
+          const allBank = sBanks.find(b => /全部题库/.test(b.name || ''));
+          const sTotal = allBank ? allBank.questions.length : sBanks.reduce((n, b) => n + b.questions.length, 0);
+          const bs = BOOK_STYLES[i % BOOK_STYLES.length];
+          const isCur = s === bankSubject(bank);
+          return `<button class="book-card ${isCur ? 'current' : ''}" style="--c1:${bs.c1};--c2:${bs.c2}" data-subject="${esc(s)}" onclick="openShelf(this.dataset.subject)" title="点击选择科目题库">
+            ${isCur ? '<span class="book-ribbon">当前</span>' : ''}
+            <span class="book-spine"></span>
+            <span class="book-top"><span>${isCur ? '正在使用' : '书架'}</span><span>${sBanks.length} 本</span></span>
+            <span class="book-emoji">${bs.emoji}</span>
+            <span class="book-title">${esc(s)}</span>
+            <span class="book-meta">${sBanks.length} 个题库 · ${sTotal} 题</span>
+          </button>`;
+        }).join('')}
       </div>
+      <div class="shelf-plank"></div>
     </div>
 
     <section class="card bank-card">
+      <div class="bank-current-tag">当前题库</div>
       <div class="bank-name">${esc(bank.name || '未命名题库')}</div>
       <div class="bank-meta">共 ${total} 题 · 单选 ${counts.single} · 多选 ${counts.multi} · 判断 ${counts.judge} · 填空 ${counts.fill} · 简答 ${counts.short}</div>
     </section>
@@ -1097,7 +1418,7 @@ function renderHome(bank){
       </button>
     </div>
     <div class="stats-line">累计答题 ${st.answered} 题 · 正确率 ${rate}%</div>
-    ${location.hostname === 'app.local' ? '' : `<div class="apk-line"><a href="mcu-quiz.apk" download>📱 下载安卓 APP</a><div class="apk-tip">安装后离线可用；iPhone 可在浏览器菜单「添加到主屏幕」</div></div>`}
+    ${location.hostname === 'app.local' ? '' : `<div class="apk-line"><span class="apk-pending">📱 安卓 APP 待网页版确认后更新</span><div class="apk-tip">当前先体验网页版；iPhone 可在浏览器菜单「添加到主屏幕」</div></div>`}
   </div>`;
 }
 
@@ -1156,8 +1477,8 @@ function renderSettings(){
   return `<div class="page">
     <header class="topbar">
       <button class="icon-btn" onclick="closeSettings()">←</button>
-      <div class="brand" style="font-size:17px">⚙ 设置</div>
-      <span style="width:36px"></span>
+      <div class="brand" style="font-size:17px"><img class="brand-logo" src="./icon-192.png" alt="">⚙ 题喵喵 · 设置</div>
+      <button class="icon-btn notice-btn" onclick="openAnnouncements()" title="往期公告" aria-label="往期公告">📣</button>
     </header>
     <div class="card">
       <div class="sec-title" style="margin-top:0">答完自动跳下一题</div>
@@ -1186,6 +1507,11 @@ function renderSettings(){
       ${!isApp && updateInfo ? `<div class="update-box">发现新版本 <b>v${esc(updateInfo.version)}</b>${updateInfo.notes ? `<div>${esc(updateInfo.notes)}</div>` : ''}</div>` : ''}
       <button class="secondary-btn" onclick="${isApp ? `checkAndroidUpdate(true)` : (updateInfo ? 'confirmUpdate()' : `checkUpdate('manual')`)}">${isApp ? '检查 APP 更新' : (updateInfo ? `立即更新到 v${esc(updateInfo.version)}` : '检查更新')}</button>
       <div class="hint" style="text-align:left">联网时会自动检查新版本。更新网页端会清除旧缓存并重新加载；安卓端检查到新版本后下载并安装新的 APK。离线时继续使用当前版本。</div>
+
+      <div class="sec-title">帮助与反馈</div>
+      <button class="secondary-btn" style="width:100%" onclick="openFeedback()">💬 意见反馈（文字 / 图片 / 视频）</button>
+      <button class="secondary-btn" style="width:100%;margin-top:8px" onclick="openAnnouncements()">📣 查看往期公告与使用说明</button>
+      <div class="hint" style="text-align:left">反馈发送到制作人 QQ 邮箱 ${esc(FEEDBACK_EMAIL)}；也可以直接发邮件。</div>
 
       <button class="primary-btn" style="margin-top:18px" onclick="closeSettings()">完成</button>
     </div>
@@ -1454,7 +1780,7 @@ function renderWrong(){
   items.sort((a,b) => (w[b.id]?.count || 0) - (w[a.id]?.count || 0));
   return `<div class="page">
     <header class="topbar">
-      <button class="icon-btn" onclick="goHome()">←</button>
+      <button class="icon-btn" onclick="appBack()">←</button>
       <div class="brand" style="font-size:17px">📕 错题本</div>
       <span class="ghost-btn" style="pointer-events:none">${items.length} 题</span>
     </header>
@@ -1503,7 +1829,7 @@ function renderBanks(){
   }).join('');
   return `<div class="page">
     <header class="topbar">
-      <button class="icon-btn" onclick="goHome()">←</button>
+      <button class="icon-btn" onclick="appBack()">←</button>
       <div class="brand" style="font-size:17px">🗂️ 题库管理</div>
       <button class="ghost-btn" onclick="openImport()">+ 导入</button>
     </header>
@@ -1520,7 +1846,7 @@ function renderBanks(){
 function renderImport(){
   return `<div class="page">
     <header class="topbar">
-      <button class="icon-btn" onclick="goHome()">←</button>
+      <button class="icon-btn" onclick="appBack()">←</button>
       <div class="brand" style="font-size:17px">📥 导入题库</div>
       <span style="width:36px"></span>
     </header>
@@ -1549,15 +1875,42 @@ function renderImport(){
 }
 
 /* ============ 动作 ============ */
-function goHome(){ clearAutoNext(); state.view = 'home'; render(); }
-function openWrong(){ if(!curBank()) return; state.view = 'wrong'; render(); }
-function openBanks(){ state.view = 'banks'; render(); }
-function openImport(){ state.view = 'import'; render(); }
+function goHome(){ clearAutoNext(); navStack = []; settingsReturn = 'home'; state.view = 'home'; render(); }
+function rememberCurrentPage(){
+  if(['home','wrong','banks','import'].includes(state.view)) navStack.push(state.view);
+}
+function openWrong(){ if(!curBank()) return; rememberCurrentPage(); state.view = 'wrong'; render(); }
+function openBanks(){ rememberCurrentPage(); state.view = 'banks'; render(); }
+function openImport(){ rememberCurrentPage(); state.view = 'import'; render(); }
 function openSettings(){ clearAutoNext(); settingsReturn = state.view; state.view = 'settings'; render(); }
+function appBack(){
+  if(state.view === 'settings'){
+    clearAutoNext();
+    let target = (settingsReturn && settingsReturn !== 'settings') ? settingsReturn : 'home';
+    if(target === 'quiz' && !state.quiz) target = 'home';
+    state.view = target;
+    render();
+    return true;
+  }
+  if(state.view === 'result'){
+    clearAutoNext();
+    state.view = 'home';
+    render();
+    return true;
+  }
+  if(state.view === 'wrong' || state.view === 'banks' || state.view === 'import'){
+    let target = navStack.length ? navStack.pop() : 'home';
+    if(!['home','wrong','banks','import'].includes(target)) target = 'home';
+    state.view = target;
+    render();
+    return true;
+  }
+  return false;
+}
 function closeSettings(){
   clearAutoNext();
-  state.view = (settingsReturn && settingsReturn !== 'settings') ? settingsReturn : 'home';
-  if(state.view === 'quiz' && !state.quiz) state.view = 'home';
+  if(state.view === 'settings'){ appBack(); return; }
+  state.view = 'home';
   render();
 }
 
@@ -1753,13 +2106,8 @@ function gradeShort(ok){
 function clearAutoNext(){
   if(autoNextTimer){ clearTimeout(autoNextTimer); autoNextTimer = null; }
 }
-function quizPageShouldLock(){
-  if(!state.quiz) return false;
-  if(state.view === 'quiz' || state.view === 'selfgrade') return true;
-  return state.view === 'settings' && settingsReturn === 'quiz';
-}
 function syncPageLock(){
-  const want = quizPageShouldLock();
+  const want = state.view !== 'home';
   if(want && !navPageLocked){
     try{ history.pushState({ tikuLock: true }, ''); navPageLocked = true; }catch(e){}
   } else if(!want && navPageLocked && !navLockReleasing){
@@ -1770,10 +2118,15 @@ function syncPageLock(){
 }
 window.addEventListener('popstate', () => {
   if(navLockReleasing){ navLockReleasing = false; return; }
-  if(quizPageShouldLock()){
-    try{ history.pushState({ tikuLock: true }, ''); }catch(e){}
+  if(state.view === 'home' || !state.view) return;
+  if(state.view === 'quiz' || state.view === 'selfgrade'){
+    navPageLocked = false;
+    try{ history.pushState({ tikuLock: true }, ''); navPageLocked = true; }catch(e){}
     toast('答题页已锁定，防止误滑退出');
+    return;
   }
+  navPageLocked = false;
+  appBack();
 });
 function scheduleAutoNext(qz, idx){
   clearAutoNext();
@@ -1969,29 +2322,49 @@ function doImport(){
   toast(`已导入 ${bank.questions.length} 道题`);
 }
 
-/* ============ 左右滑动切题 ============ */
+/* ============ 左右滑动：答题页切题，其他页面返回上一页 ============ */
 let swipeStart = null;
 let lastSwipeTs = 0;
 document.addEventListener('touchstart', e => {
-  if(state.view !== 'quiz' || !state.quiz || e.touches.length !== 1){ swipeStart = null; return; }
+  if(e.touches.length !== 1){ swipeStart = null; return; }
   const t = e.target;
   if(t && t.closest && t.closest('textarea,input,select')){ swipeStart = null; return; }
   const sx = e.touches[0].clientX;
-  if(sx < 28 || sx > window.innerWidth - 28){ swipeStart = null; return; }
-  swipeStart = { x: sx, y: e.touches[0].clientY, t: Date.now() };
+  const sy = e.touches[0].clientY;
+  if(state.view === 'quiz' && state.quiz){
+    if(sx < 28 || sx > window.innerWidth - 28){ swipeStart = null; return; }
+    swipeStart = { x: sx, y: sy, t: Date.now(), mode: 'quiz' };
+    return;
+  }
+  const modalOpen = !!document.querySelector('.app-modal');
+  if(!modalOpen && state.view !== 'home' && state.view !== 'selfgrade'){
+    swipeStart = { x: sx, y: sy, t: Date.now(), mode: 'back' };
+    return;
+  }
+  swipeStart = null;
 }, {passive:true});
 document.addEventListener('touchend', e => {
-  if(!swipeStart || state.view !== 'quiz' || !state.quiz){ swipeStart = null; return; }
-  const t = e.changedTouches && e.changedTouches[0];
-  if(!t){ swipeStart = null; return; }
-  const dx = t.clientX - swipeStart.x;
-  const dy = t.clientY - swipeStart.y;
-  const dt = Date.now() - swipeStart.t;
+  const start = swipeStart;
   swipeStart = null;
+  if(!start) return;
+  const t = e.changedTouches && e.changedTouches[0];
+  if(!t) return;
+  const dx = t.clientX - start.x;
+  const dy = t.clientY - start.y;
+  const dt = Date.now() - start.t;
   if(dt > 900 || Math.abs(dx) < 60) return;
   if(Math.abs(dy) > Math.abs(dx) * 0.75) return;
-  lastSwipeTs = Date.now();
-  if(dx < 0) nextQuestion(); else prevQ();
+  if(start.mode === 'quiz'){
+    if(state.view !== 'quiz' || !state.quiz) return;
+    lastSwipeTs = Date.now();
+    if(dx < 0) nextQuestion(); else prevQ();
+    return;
+  }
+  if(start.mode === 'back'){
+    if(document.querySelector('.app-modal')) return;
+    lastSwipeTs = Date.now();
+    appBack();
+  }
 }, {passive:true});
 document.addEventListener('click', e => {
   if(Date.now() - lastSwipeTs < 350){ e.preventDefault(); e.stopPropagation(); }
@@ -2026,8 +2399,6 @@ function migrateLegacyPcbBankNames(){
   });
 }
 function init(){
-  const isFreshDevice = noticeStorageGet(LS_KEY) === null;
-  if(isFreshDevice) noticeStorageSet(NOTICE_PENDING_KEY, '1');
   if(!DB.banks || typeof DB.banks !== 'object') DB.banks = {};
   if(!DB.wrong || typeof DB.wrong !== 'object') DB.wrong = {};
   if(!DB.stats || typeof DB.stats !== 'object') DB.stats = {};
