@@ -194,6 +194,16 @@ details.wrong-item[open] summary::before{content:"▾"}
 .cur-badge{font-size:11px;color:#4f46e5;background:#eef0ff;border-radius:99px;padding:2px 8px;margin-left:6px;white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:rgba(23,32,51,.92);color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:82vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.app-modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:22px;z-index:1000;animation:modalFade .18s ease}
+.app-modal-card{width:min(400px,100%);max-height:86vh;overflow:auto;background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(15,23,42,.32);padding:22px 20px 18px;animation:modalPop .2s ease}
+.app-modal-icon{font-size:30px;line-height:1;margin-bottom:8px}
+.app-modal-title{font-size:19px;font-weight:800;color:#1f2937;margin-bottom:10px}
+.app-modal-body{font-size:14px;line-height:1.8;color:#4b5563;white-space:pre-wrap;word-break:break-word}
+.app-modal-note{font-size:12px;color:#8a91a3;line-height:1.65;margin-top:10px}
+.app-modal-actions{display:flex;gap:10px;margin-top:18px}
+.app-modal-actions .primary-btn,.app-modal-actions .secondary-btn{flex:1;width:auto;padding:12px 10px;font-size:14px}
+@keyframes modalFade{from{opacity:0}to{opacity:1}}
+@keyframes modalPop{from{transform:translateY(8px) scale(.98);opacity:.6}to{transform:none;opacity:1}}
 @media (max-width:380px){
   .seg-btn{font-size:12px;padding:8px 2px}
   .quick-label{font-size:11px}
@@ -208,7 +218,9 @@ details.wrong-item[open] summary::before{content:"▾"}
 const TYPE_LABEL = { single:'单选', multi:'多选', judge:'判断', fill:'填空', short:'简答' };
 const TYPE_ORDER = ['single','multi','judge','fill','short'];
 const LS_KEY = 'tiku_app_v1';
-const APP_VERSION = '2026.12.17-4';
+const NOTICE_SEEN_KEY = 'tiku_notice_seen_v1';
+const NOTICE_PENDING_KEY = 'tiku_notice_pending_v1';
+const APP_VERSION = '2026.12.17-5';
 const $app = document.getElementById('app');
 
 function esc(s){
@@ -240,6 +252,82 @@ function toast(msg){
   el.textContent = msg; el.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+/* ============ 一次性公告 / 版本更新弹窗 ============ */
+function noticeStorageGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function noticeStorageSet(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ return false; } }
+function noticeStorageRemove(k){ try{ localStorage.removeItem(k); }catch(e){} }
+function hasPendingNotice(){
+  return noticeStorageGet(NOTICE_PENDING_KEY) === '1' && noticeStorageGet(NOTICE_SEEN_KEY) !== '1';
+}
+function maybeShowNotice(){
+  if(!hasPendingNotice()) return false;
+  if(document.getElementById('notice-modal')) return true;
+  const wrap = document.createElement('div');
+  wrap.id = 'notice-modal'; wrap.className = 'app-modal';
+  wrap.innerHTML = `<div class="app-modal-card" role="dialog" aria-modal="true" aria-labelledby="notice-title">
+    <div class="app-modal-icon">📢</div>
+    <div class="app-modal-title" id="notice-title">使用公告</div>
+    <div class="app-modal-body">本软件为私人制作，仅供本人学习使用。未经制作人本人允许，禁止随意传播、转发、出售或复制安装包。</div>
+    <div class="app-modal-note">请阅读 5 秒后关闭。本公告每个设备只显示一次。</div>
+    <div class="app-modal-actions">
+      <button class="primary-btn" id="notice-ok" onclick="closeNoticeModal()" disabled>请阅读公告（5 秒）</button>
+    </div>
+  </div>`;
+  document.body.appendChild(wrap);
+  let left = 5;
+  const btn = document.getElementById('notice-ok');
+  const tick = () => {
+    if(!document.getElementById('notice-modal')){ clearInterval(noticeTimer); noticeTimer = null; return; }
+    if(btn){
+      btn.textContent = left > 0 ? `请阅读公告（${left} 秒）` : '我知道了';
+      btn.disabled = left > 0;
+    }
+  };
+  tick();
+  noticeTimer = setInterval(() => {
+    left -= 1;
+    tick();
+    if(left <= 0){ clearInterval(noticeTimer); noticeTimer = null; }
+  }, 1000);
+  return true;
+}
+function closeNoticeModal(){
+  const btn = document.getElementById('notice-ok');
+  if(!btn || btn.disabled) return;
+  noticeStorageSet(NOTICE_SEEN_KEY, '1');
+  noticeStorageRemove(NOTICE_PENDING_KEY);
+  const el = document.getElementById('notice-modal'); if(el) el.remove();
+  if(noticeTimer){ clearInterval(noticeTimer); noticeTimer = null; }
+  scheduleAutoUpdateCheck(1000);
+}
+function scheduleAutoUpdateCheck(delay){
+  clearTimeout(autoUpdateTimer);
+  autoUpdateTimer = setTimeout(() => {
+    if(location.hostname === 'app.local') checkAndroidUpdate(false);
+    else if(/^https?:$/.test(location.protocol)) checkUpdate(false).catch(() => {});
+  }, typeof delay === 'number' ? delay : 3000);
+}
+function showUpdateModal(){
+  if(!updateInfo) return;
+  if(document.getElementById('update-modal')) return;
+  const wrap = document.createElement('div');
+  wrap.id = 'update-modal'; wrap.className = 'app-modal';
+  wrap.innerHTML = `<div class="app-modal-card" role="dialog" aria-modal="true" aria-labelledby="update-title">
+    <div class="app-modal-icon">🎉</div>
+    <div class="app-modal-title" id="update-title">发现新版本 v${esc(updateInfo.version)}</div>
+    <div class="app-modal-body">${esc(updateInfo.notes || '新版本已发布，建议更新后使用。')}</div>
+    <div class="app-modal-note">当前版本 v${esc(APP_VERSION)}。更新后会重新加载页面并保留答题进度。</div>
+    <div class="app-modal-actions">
+      <button class="secondary-btn" onclick="closeUpdateModal()">稍后</button>
+      <button class="primary-btn" onclick="confirmUpdate()">立即更新</button>
+    </div>
+  </div>`;
+  document.body.appendChild(wrap);
+}
+function closeUpdateModal(){
+  const el = document.getElementById('update-modal'); if(el) el.remove();
 }
 
 /* ============ 存储 ============ */
@@ -778,6 +866,8 @@ let lastView = null;
 let updateInfo = null;
 let settingsReturn = 'home';
 let autoNextTimer = null;
+let noticeTimer = null;
+let autoUpdateTimer = null;
 let navPageLocked = false;
 let navLockReleasing = false;
 
@@ -1019,12 +1109,8 @@ async function checkUpdate(manual){
     const data = await res.json();
     if(data && data.version && data.version !== APP_VERSION){
       updateInfo = data;
-      render();
-      if(manual){
-        if(confirm(`发现新版本 ${data.version}，立即更新？`)) applyWebUpdate();
-      } else {
-        toast('发现新版本 ' + data.version + '，可在设置里更新');
-      }
+      if(state.view === 'settings') render();
+      showUpdateModal();
       return true;
     }
     updateInfo = null;
@@ -1053,7 +1139,7 @@ async function applyWebUpdate(){
 }
 function confirmUpdate(){
   if(!updateInfo){ checkUpdate('manual'); return; }
-  if(confirm(`发现新版本 ${updateInfo.version}，立即更新？`)) applyWebUpdate();
+  applyWebUpdate();
 }
 function checkAndroidUpdate(manual){
   const bridge = window.AndroidUpdate;
@@ -1940,6 +2026,8 @@ function migrateLegacyPcbBankNames(){
   });
 }
 function init(){
+  const isFreshDevice = noticeStorageGet(LS_KEY) === null;
+  if(isFreshDevice) noticeStorageSet(NOTICE_PENDING_KEY, '1');
   if(!DB.banks || typeof DB.banks !== 'object') DB.banks = {};
   if(!DB.wrong || typeof DB.wrong !== 'object') DB.wrong = {};
   if(!DB.stats || typeof DB.stats !== 'object') DB.stats = {};
@@ -1985,11 +2073,8 @@ function init(){
   }
   saveDB();
   render();
-  if(location.hostname === 'app.local'){
-    setTimeout(() => { checkAndroidUpdate(false); }, 3000);
-  } else if(/^https?:$/.test(location.protocol)){
-    setTimeout(() => { checkUpdate(false).catch(() => {}); }, 3000);
-  }
+  const showNotice = maybeShowNotice();
+  if(!showNotice) scheduleAutoUpdateCheck(3000);
 }
 init();
 </script>
