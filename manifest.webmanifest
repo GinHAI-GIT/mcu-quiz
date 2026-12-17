@@ -1,14 +1,24 @@
 {
-  "name": "单片机系统设计2 · 刷题",
-  "short_name": "单片机刷题",
-  "description": "单片机系统设计2 刷题练习，支持单选、判断、填空、简答和错题本。",
+  "name": "题喵喵 · 多科刷题",
+  "short_name": "题喵喵",
+  "description": "题喵喵在线题库：书架式选择科目，支持单片机、毛概、PCB设计刷题、解析、错题本与进度保存。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f2f4f8",
   "theme_color": "#4f46e5",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
