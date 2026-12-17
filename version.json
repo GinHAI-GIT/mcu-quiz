@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.17-5",
+  "version": "2026.12.17-6",
   "androidVersionCode": 7,
   "androidVersionName": "1.6",
-  "notes": "新增：检测到新版本时自动弹出更新提示；新设备首次打开显示一次性使用公告（5秒后可关闭）。包含题库核对修正。",
+  "notes": "题喵喵网页预览版：猫猫图标与改名、书架首页、版本公告与使用说明、往期公告、全页面滑动返回、文字/图片/视频意见反馈。安卓 APP 暂未更新，待确认后再制作。",
   "apkUrl": "https://ginhai-git.github.io/mcu-quiz/mcu-quiz.apk",
   "pageUrl": "https://ginhai-git.github.io/mcu-quiz/"
 }
