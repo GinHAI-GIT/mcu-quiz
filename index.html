@@ -215,8 +215,9 @@ details.wrong-item[open] summary::before{content:"▾"}
 .home-hero p{margin:4px 0 0;font-size:12px;color:#8a91a3}
 .home-hero .tiny-note{font-size:11px;color:#9aa1b2;white-space:nowrap;padding-bottom:2px}
 .shelf-wrap{position:relative;margin-bottom:16px;padding:0 2px 0}
-.bookshelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px;align-items:end;padding:8px 12px 12px;border-radius:16px 16px 0 0;background:linear-gradient(180deg,#fbf7ef 0%,#f4ecdf 100%);border:1px solid #e9dfcf;border-bottom:none}
-.book-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:156px;padding:12px 11px 10px 18px;border-radius:8px 11px 11px 8px;background:linear-gradient(150deg,var(--c1,#4f46e5),var(--c2,#312e81));color:#fff;box-shadow:5px 7px 13px rgba(15,23,42,.22),inset 7px 0 0 rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.18);overflow:hidden;transition:transform .15s ease,box-shadow .15s ease;min-width:0}
+.bookshelf{display:flex;gap:12px;align-items:flex-end;overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-behavior:auto;padding:8px 12px 12px;border-radius:16px 16px 0 0;background:linear-gradient(180deg,#fbf7ef 0%,#f4ecdf 100%);border:1px solid #e9dfcf;border-bottom:none;scrollbar-width:none;-ms-overflow-style:none}
+.bookshelf::-webkit-scrollbar{display:none}
+.book-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;flex:0 0 calc((100% - 24px) / 3);min-height:156px;padding:12px 11px 10px 18px;border-radius:8px 11px 11px 8px;background:linear-gradient(150deg,var(--c1,#4f46e5),var(--c2,#312e81));color:#fff;box-shadow:5px 7px 13px rgba(15,23,42,.22),inset 7px 0 0 rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.18);overflow:hidden;transition:transform .15s ease,box-shadow .15s ease;min-width:0}
 .book-card:active{transform:translateY(2px);box-shadow:3px 4px 8px rgba(15,23,42,.22)}
 .book-card.current{outline:2px solid #fbbf24;outline-offset:2px}
 .book-spine{position:absolute;left:0;top:0;bottom:0;width:11px;background:rgba(0,0,0,.14);box-shadow:inset -1px 0 0 rgba(255,255,255,.18);pointer-events:none}
@@ -227,6 +228,7 @@ details.wrong-item[open] summary::before{content:"▾"}
 .book-ribbon{position:absolute;right:8px;top:-1px;background:#fbbf24;color:#6b3a00;font-size:9px;font-weight:800;padding:2px 6px 5px;border-radius:0 0 5px 5px;box-shadow:0 2px 4px rgba(0,0,0,.12)}
 .shelf-plank{height:15px;margin:0 0 0;border-radius:0 0 10px 10px;background:linear-gradient(180deg,#bb8a59 0%,#946237 55%,#704623 100%);box-shadow:0 7px 12px rgba(111,69,36,.2),inset 0 1px 0 rgba(255,255,255,.25)}
 .shelf-foot{height:8px;margin:0 12px;border-radius:0 0 4px 4px;background:rgba(111,69,36,.14);filter:blur(2px)}
+.shelf-scroll-hint{font-size:11px;color:#8a91a3;text-align:center;margin:7px 0 0}
 .bank-pick{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid #e7e9f0;border-radius:12px;background:#fff;padding:11px 12px;margin-bottom:8px}
 .bank-pick.current{border-color:#4f46e5;background:#f5f6ff}
 .bank-pick-main{flex:1;min-width:0}
@@ -298,7 +300,8 @@ const TYPE_LABEL = { single:'单选', multi:'多选', judge:'判断', fill:'填�
 const TYPE_ORDER = ['single','multi','judge','fill','short'];
 const LS_KEY = 'tiku_app_v1';
 const NOTICE_VERSION_KEY = 'tiku_notice_version_v1';
-const APP_VERSION = '2026.12.17-6';
+const USER_SUBJECT = '我的题库';
+const APP_VERSION = '2026.12.17-7';
 const FEEDBACK_EMAIL = '3445397208@qq.com';
 const FEEDBACK_ENDPOINT = 'https://sendm8.com/f/3445397208@qq.com';
 const FEEDBACK_MAX_FILES = 3;
@@ -340,15 +343,17 @@ function toast(msg){
 /* ============ 公告 / 往期公告 / 使用说明 ============ */
 const DISCLAIMER_TEXT = '题喵喵为私人制作，仅供本人学习交流使用。未经制作人本人允许，禁止随意传播、转发、出售、复制或修改后二次发布。题目、答案与解析仅作学习参考，请以教材、老师讲解及学校考试要求为准。';
 const USAGE_GUIDE = [
-  '首页是书架：点击科目书本，再选择题库或试卷，就会切换到该题库。',
+  '首页是书架：左右滑动查看科目书本，点击书本再选择题库或试卷，就会切换到该题库。',
   '在首页选择题型、答题顺序、题量和模式，然后点击“开始刷题”；进度会自动保存。',
   '答题页左右滑动切换上一题 / 下一题；答题页已锁定，需要点左上角返回退出。',
   '其他页面（设置、题库管理、导入、错题本和结果页等）左右滑动可返回上一页；题库选择等弹窗请点“取消”或“关闭”。',
+  '自己导入的题库存放在书架最后的「我的题库」里；APP 更新不会清除导入的题库、错题和答题进度。',
   '选择、判断、多选提交后立刻显示答案；填空和简答需提交后查看解析。简答可自评。',
   '错题会自动进入错题本；首页可导入、管理、导出题库；设置里可以检查更新和提交意见反馈。',
-  '公告会在每个版本首次打开时弹出一次；首页右上角 📣 可查看往期公告和使用说明。'
+  '公告会在每个版本首次打开时弹出一次，阅读 10 秒后可关闭；首页右上角 📣 可查看往期公告和使用说明。'
 ];
 const ANNOUNCEMENTS = [
+  { version:'2026.12.17-7', date:'2026-12-17', title:'题喵喵 · 安卓更新与书架优化', body:'安卓 APP 更新到 v1.7：以后发现新版本会强制更新，下载安装后请点“安装”覆盖旧版本，题库、错题和答题进度都会保留。\n\n首页书架支持左右滑动；自己导入的题库会集中到书架最后的「我的题库」，更新时不会被替换。\n\n公告弹窗改为阅读 10 秒后可关闭。' },
   { version:'2026.12.17-6', date:'2026-12-17', title:'题喵喵 · 网页预览版', body:'换上新的猫猫图标，软件改名为「题喵喵」。\n\n新增书架式首页、每个版本一次免责公告与使用说明、往期公告入口、全页面左右滑动返回，以及支持文字、图片、视频的意见反馈。\n\n本版本先发布网页预览，安卓 APP 待确认后再制作和推送。' },
   { version:'2026.12.17-5', date:'2026-12-17', title:'v2026.12.17-5 · 公告与更新提示', body:'新增新版本更新提示；新设备首次打开显示一次性使用公告；安卓 APP 安装包安装完成后自动清理下载的安装包。' },
   { version:'2026.12.17-4', date:'2026-12-17', title:'v2026.12.17-4 · 题目核对修正', body:'核对并修正 PCB 填空题、学习通题库中的细节与题目文本。' },
@@ -377,13 +382,13 @@ function maybeShowNotice(){
     <div class="app-modal-disclaimer">${esc(DISCLAIMER_TEXT)}</div>
     <div class="app-modal-body">${esc(ann.body)}</div>
     <details class="guide-box" open><summary>📖 使用说明</summary>${guideHtml()}</details>
-    <div class="app-modal-note">本公告每个版本首次打开时弹出一次；请阅读 5 秒后关闭。之后可在首页右上角 📣 查看往期公告。</div>
+    <div class="app-modal-note">本公告每个版本首次打开时弹出一次；请阅读 10 秒后关闭。之后可在首页右上角 📣 查看往期公告。</div>
     <div class="app-modal-actions">
-      <button class="primary-btn" id="notice-ok" onclick="closeNoticeModal()" disabled>请阅读公告（5 秒）</button>
+      <button class="primary-btn" id="notice-ok" onclick="closeNoticeModal()" disabled>请阅读公告（10 秒）</button>
     </div>
   </div>`;
   document.body.appendChild(wrap);
-  let left = 5;
+  let left = 10;
   const btn = document.getElementById('notice-ok');
   const tick = () => {
     if(!document.getElementById('notice-modal')){ clearInterval(noticeTimer); noticeTimer = null; return; }
@@ -625,13 +630,37 @@ function curBank(){
 function saveBank(bank){
   const name = (bank.name || '未命名题库').trim();
   const questions = bank.questions;
-  const existing = Object.values(DB.banks).find(b => b.name === name);
+  const existing = Object.values(DB.banks).find(b => !b.user && b.name === name);
   const id = existing ? existing.id : ('b' + hashStr(name + '|' + questions.length + '|' + questions.map(q=>q.question + q.answer).join('|')));
   const subject = String(bank.subject || (existing && existing.subject) || '未分类').trim() || '未分类';
-  DB.banks[id] = { id, name, subject, questions, createdAt: existing ? (existing.createdAt || Date.now()) : Date.now() };
+  DB.banks[id] = { id, name, subject, questions, createdAt: existing ? (existing.createdAt || Date.now()) : Date.now(), user:false };
   DB.currentId = id;
   if(!DB.subjectCurrent) DB.subjectCurrent = {};
   DB.subjectCurrent[subject] = id;
+  if(!DB.wrong[id]) DB.wrong[id] = {};
+  if(!DB.stats[id]) DB.stats[id] = { answered:0, correct:0 };
+  saveDB();
+  return id;
+}
+function uniqueUserBankName(base){
+  const taken = new Set(Object.values(DB.banks).map(b => b.name));
+  if(!taken.has(base)) return base;
+  let i = 2;
+  while(taken.has(`${base}（${i}）`)) i++;
+  return `${base}（${i}）`;
+}
+function saveUserBank(bank){
+  const base = String((bank && bank.name) || '我的题库').trim() || '我的题库';
+  const name = uniqueUserBankName(base);
+  const questions = Array.isArray(bank && bank.questions) ? bank.questions : [];
+  let id = 'u' + hashStr(name + '|' + Date.now() + '|' + Math.random());
+  while(DB.banks[id]) id += 'x';
+  if(!DB.wrong) DB.wrong = {};
+  if(!DB.stats) DB.stats = {};
+  DB.banks[id] = { id, name, subject: USER_SUBJECT, questions, createdAt: Date.now(), user:true };
+  DB.currentId = id;
+  if(!DB.subjectCurrent || typeof DB.subjectCurrent !== 'object') DB.subjectCurrent = {};
+  DB.subjectCurrent[USER_SUBJECT] = id;
   if(!DB.wrong[id]) DB.wrong[id] = {};
   if(!DB.stats[id]) DB.stats[id] = { answered:0, correct:0 };
   saveDB();
@@ -1316,6 +1345,9 @@ function renderHome(bank){
   const st = DB.stats[bank.id] || { answered:0, correct:0 };
   const rate = st.answered ? Math.round(st.correct * 100 / st.answered) : 0;
   const saved = getSavedSession(bank.id);
+  const shelfSubjects = subjectOrder().filter(s => s !== USER_SUBJECT);
+  const myBanks = Object.values(DB.banks).filter(b => b && b.user);
+  const hasMy = myBanks.length > 0;
   return `<div class="page">
     <header class="topbar">
       <div class="brand"><img class="brand-logo" src="./icon-192.png" alt="题喵喵"><span>题喵喵</span></div>
@@ -1328,11 +1360,11 @@ function renderHome(bank){
 
     <div class="home-hero">
       <div><h2>我的书架</h2><p>点一本书，挑一个科目开始刷题</p></div>
-      <span class="tiny-note">${subjectOrder().length} 个科目</span>
+      <span class="tiny-note">${shelfSubjects.length} 个科目${hasMy ? ` · 我的题库 ${myBanks.length}` : ''}</span>
     </div>
     <div class="shelf-wrap">
-      <div class="bookshelf">
-        ${subjectOrder().map((s, i) => {
+      <div class="bookshelf" aria-label="书架，可左右滑动">
+        ${shelfSubjects.map((s, i) => {
           const sBanks = Object.values(DB.banks).filter(b => bankSubject(b) === s);
           const allBank = sBanks.find(b => /全部题库/.test(b.name || ''));
           const sTotal = allBank ? allBank.questions.length : sBanks.reduce((n, b) => n + b.questions.length, 0);
@@ -1347,8 +1379,21 @@ function renderHome(bank){
             <span class="book-meta">${sBanks.length} 个题库 · ${sTotal} 题</span>
           </button>`;
         }).join('')}
+        ${hasMy ? (() => {
+          const myTotal = myBanks.reduce((n, b) => n + ((b.questions && b.questions.length) || 0), 0);
+          const isMyCur = bank && bank.user === true;
+          return `<button class="book-card ${isMyCur ? 'current' : ''}" style="--c1:#0f766e;--c2:#115e59" data-subject="${esc(USER_SUBJECT)}" onclick="openShelf(this.dataset.subject)" title="点击查看我的题库">
+            ${isMyCur ? '<span class="book-ribbon">当前</span>' : ''}
+            <span class="book-spine"></span>
+            <span class="book-top"><span>${isMyCur ? '正在使用' : '书架'}</span><span>${myBanks.length} 本</span></span>
+            <span class="book-emoji">🧸</span>
+            <span class="book-title">${USER_SUBJECT}</span>
+            <span class="book-meta">${myBanks.length} 个题库 · ${myTotal} 题</span>
+          </button>`;
+        })() : ''}
       </div>
       <div class="shelf-plank"></div>
+      ${(shelfSubjects.length + (hasMy ? 1 : 0)) > 3 ? '<div class="shelf-scroll-hint">← 左右滑动书架查看全部 →</div>' : ''}
     </div>
 
     <section class="card bank-card">
@@ -2316,10 +2361,10 @@ function doImport(){
     return toast('没有解析出题目，检查一下格式或下载模板看看');
   }
   bank.name = customName || bank.name || '我的题库';
-  saveBank(bank);
+  saveUserBank(bank);
   state.view = 'home';
   render();
-  toast(`已导入 ${bank.questions.length} 道题`);
+  toast(`已导入 ${bank.questions.length} 道题到「${USER_SUBJECT}」`);
 }
 
 /* ============ 左右滑动：答题页切题，其他页面返回上一页 ============ */
@@ -2407,9 +2452,23 @@ function init(){
   const beforeId = DB.currentId;
   if(!DB.subjectCurrent || typeof DB.subjectCurrent !== 'object') DB.subjectCurrent = {};
   const embs = embeddedBanks();
+  const embeddedNames = new Set(embs.map(b => b.name));
+  Object.values(DB.banks).forEach(b => {
+    if(!b) return;
+    if(b.user === true || !embeddedNames.has(b.name)){
+      b.user = true;
+      b.subject = USER_SUBJECT;
+    } else if(b.user !== true){
+      b.user = false;
+    }
+  });
+  const userBanks = Object.values(DB.banks).filter(b => b && b.user);
+  if(userBanks.length && (!DB.subjectCurrent[USER_SUBJECT] || !DB.banks[DB.subjectCurrent[USER_SUBJECT]] || !DB.banks[DB.subjectCurrent[USER_SUBJECT]].user)){
+    DB.subjectCurrent[USER_SUBJECT] = userBanks[0].id;
+  }
   embs.forEach(emb => {
     emb.name = emb.name || '未命名题库';
-    const existing = Object.values(DB.banks).find(b => b.name === emb.name);
+    const existing = Object.values(DB.banks).find(b => !b.user && b.name === emb.name);
     if(!existing){
       saveBank(emb);
     } else {
