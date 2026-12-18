@@ -91,8 +91,17 @@ button:disabled{cursor:default}
 .tag-review{background:#fdeeee;color:#b91c1c}
 .tag-preview{background:#eef2ff;color:#4338ca}
 .preview-entry-btn{width:100%;margin-top:10px;background:#eef2ff;color:#4338ca}
-.preview-start-row{margin-top:14px}
 .preview-opt{cursor:default}
+.preview-doc-intro{margin-top:12px;padding:12px 14px;font-size:13px;line-height:1.7;color:#5b6478;background:#f8f9ff;border:1px solid #e6e9ff;box-shadow:none}
+.preview-doc{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.preview-doc-item{padding:18px 16px;margin-bottom:0;content-visibility:auto;contain-intrinsic-size:360px}
+.preview-item-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.preview-item-no{font-size:12px;font-weight:700;color:#4f46e5;background:#eef2ff;border-radius:999px;padding:3px 9px}
+.preview-doc-end{margin:14px 0 4px;text-align:center}
+.preview-doc-end .hint{margin-top:10px}
+.preview-page{padding-bottom:86px}
+.preview-sticky-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:680px;padding:8px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(242,244,248,.98) 70%,rgba(242,244,248,0));z-index:30;box-sizing:border-box}
+.preview-sticky-bar .primary-btn{width:100%}
 .q-stem{font-size:17px;font-weight:600;line-height:1.65;white-space:pre-wrap;word-break:break-word}
 .options{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 .opt{display:flex;align-items:flex-start;gap:10px;text-align:left;padding:12px 14px;border:1.5px solid #e7e9f0;border-radius:14px;background:#fff;font-size:15px;transition:.12s;line-height:1.55;width:100%}
@@ -305,7 +314,7 @@ const TYPE_ORDER = ['single','multi','judge','fill','short'];
 const LS_KEY = 'tiku_app_v1';
 const NOTICE_VERSION_KEY = 'tiku_notice_version_v1';
 const USER_SUBJECT = '我的题库';
-const APP_VERSION = '2026.12.18-1';
+const APP_VERSION = '2026.12.18-2';
 const FEEDBACK_EMAIL = '3445397208@qq.com';
 const FEEDBACK_ENDPOINT = 'https://sendm8.com/f/3445397208@qq.com';
 const FEEDBACK_MAX_FILES = 3;
@@ -349,7 +358,7 @@ const DISCLAIMER_TEXT = '题喵喵为私人制作，仅供本人学习交流使�
 const USAGE_GUIDE = [
   '首页是书架：左右滑动查看科目书本，点击书本再选择题库或试卷，就会切换到该题库。',
   '在首页选择题型、答题顺序、题量和模式，然后点击“开始刷题”；进度会自动保存。',
-  '刷题前想先看一遍，可以点“先看一遍（题目和答案）”：查看题目、选项、正确答案和解析，不记成绩也不进错题；左右滑动翻题，理解后点“开始做题”。',
+  '刷题前想先看一遍，可以点“先看一遍（题目和答案）”：题目、选项、正确答案和解析会像文档一样按顺序排列，上下滑动一题一题看；不记成绩也不进错题，理解后点“开始做题”。',
   '答题页左右滑动切换上一题 / 下一题；答题页已锁定，需要点左上角返回退出。',
   '其他页面（设置、题库管理、导入、错题本和结果页等）左右滑动可返回上一页；题库选择等弹窗请点“取消”或“关闭”。',
   '自己导入的题库存放在书架最后的「我的题库」里；APP 更新不会清除导入的题库、错题和答题进度。',
@@ -358,6 +367,7 @@ const USAGE_GUIDE = [
   '公告会在每个版本首次打开时弹出一次，阅读 10 秒后可关闭；首页右上角 📣 可查看往期公告和使用说明。'
 ];
 const ANNOUNCEMENTS = [
+  { version:'2026.12.18-2', date:'2026-12-18', title:'题喵喵 · 先看题改为上下滑阅读', body:'“先看一遍”改成文档式连续阅读：题目、选项、正确答案和解析按顺序排在页面里，上下滑动一题一题看，不再显示“上一题 / 下一题”按钮。\n\n底部的“开始做题”按钮随时可以点，看懂哪道就从哪里开始；先看模式仍然不记成绩、不进错题。安卓 APP 更新到 v1.9，原有题库、错题、答题进度和导入题库都会保留。' },
   { version:'2026.12.18-1', date:'2026-12-18', title:'题喵喵 · 先看题模式', body:'新增“先看一遍”：刷题前可以先查看题目、选项、正确答案和解析，不记成绩也不进错题；左右滑动翻题，理解后点“开始做题”。\n\n首页“开始刷题”下方新增“先看一遍（题目和答案）”入口。安卓 APP 更新到 v1.8，原有题库、错题和答题进度都会保留。' },
   { version:'2026.12.17-7', date:'2026-12-17', title:'题喵喵 · 安卓更新与书架优化', body:'安卓 APP 更新到 v1.7：以后发现新版本会强制更新，下载安装后请点“安装”覆盖旧版本，题库、错题和答题进度都会保留。\n\n首页书架支持左右滑动；自己导入的题库会集中到书架最后的「我的题库」，更新时不会被替换。\n\n公告弹窗改为阅读 10 秒后可关闭。' },
   { version:'2026.12.17-6', date:'2026-12-17', title:'题喵喵 · 网页预览版', body:'换上新的猫猫图标，软件改名为「题喵喵」。\n\n新增书架式首页、每个版本一次免责公告与使用说明、往期公告入口、全页面左右滑动返回，以及支持文字、图片、视频的意见反馈。\n\n本版本先发布网页预览，安卓 APP 待确认后再制作和推送。' },
@@ -1740,44 +1750,34 @@ function renderPreview(){
   const pv = state.preview;
   if(!bank || !pv || !Array.isArray(pv.list) || !pv.list.length) return renderHome(bank || curBank());
   if(pv.bankId && pv.bankId !== bank.id){ state.preview = null; return renderHome(bank); }
-  const i = Math.max(0, Math.min(Number(pv.idx) || 0, pv.list.length - 1));
-  pv.idx = i;
-  const q = pv.list[i];
-  const pct = Math.round(i / pv.list.length * 100);
+  const total = pv.list.length;
   const saved = getSavedSession(bank.id);
   const startLabel = saved ? (saved.view === 'result' ? '查看上次结果 →' : '继续上次答题 →') : '开始做题 →';
-  let body = '';
-  if(q.type === 'judge'){
-    body += `<div class="hint" style="text-align:left;margin-top:10px;margin-bottom:0">选项（绿色为正确答案）</div>
-      <div class="judge-row">
-        ${['对','错'].map(v => `<div class="judge-btn ${q.answer === v ? 'right' : ''}">${v === '对' ? '✓ 对' : '✗ 错'}</div>`).join('')}
-      </div>`;
-  } else if(q.type === 'single' || q.type === 'multi'){
-    const correct = new Set(String(q.answer || '').split(''));
-    body += `<div class="hint" style="text-align:left;margin-top:10px;margin-bottom:0">选项（绿色为正确答案）</div>
-      <div class="options" style="margin-top:8px">
-        ${(q.options || []).map((opt, k) => {
-          const letter = String.fromCharCode(65 + k);
-          return `<div class="opt preview-opt ${correct.has(letter) ? 'right' : ''}">
-            <span class="opt-key">${letter}</span><span class="opt-text">${esc(opt)}</span>
-          </div>`;
-        }).join('')}
-      </div>`;
-  }
-  const answerLabel = q.type === 'fill' ? '填空答案' : (q.type === 'short' ? '参考答案' : '正确答案');
-  const keywords = (q.type === 'short' && q.keywords && q.keywords.length)
-    ? `<div class="kw-hit">关键词：${q.keywords.map(k => esc(k)).join('、')}</div>` : '';
-  return `<div class="page">
-    <header class="quiz-head">
-      <button class="icon-btn" onclick="appBack()" title="返回首页">←</button>
-      <div class="quiz-progress-wrap">
-        <div class="quiz-progress"><div class="quiz-progress-bar" style="width:${pct}%"></div></div>
-        <div class="quiz-count">第 ${i + 1} / ${pv.list.length} 题 <span class="quiz-lock-badge">先看不记分</span></div>
-      </div>
-      <span class="quiz-mode-badge">先看题</span>
-    </header>
-    <section class="card q-card">
-      <div class="q-tags">
+  const itemsHtml = pv.list.map((q, i) => {
+    let body = '';
+    if(q.type === 'judge'){
+      body += `<div class="hint" style="text-align:left;margin-top:10px;margin-bottom:0">选项（绿色为正确答案）</div>
+        <div class="judge-row">
+          ${['对','错'].map(v => `<div class="judge-btn ${q.answer === v ? 'right' : ''}">${v === '对' ? '✓ 对' : '✗ 错'}</div>`).join('')}
+        </div>`;
+    } else if(q.type === 'single' || q.type === 'multi'){
+      const correct = new Set(String(q.answer || '').split(''));
+      body += `<div class="hint" style="text-align:left;margin-top:10px;margin-bottom:0">选项（绿色为正确答案）</div>
+        <div class="options" style="margin-top:8px">
+          ${(q.options || []).map((opt, k) => {
+            const letter = String.fromCharCode(65 + k);
+            return `<div class="opt preview-opt ${correct.has(letter) ? 'right' : ''}">
+              <span class="opt-key">${letter}</span><span class="opt-text">${esc(opt)}</span>
+            </div>`;
+          }).join('')}
+        </div>`;
+    }
+    const answerLabel = q.type === 'fill' ? '填空答案' : (q.type === 'short' ? '参考答案' : '正确答案');
+    const keywords = (q.type === 'short' && q.keywords && q.keywords.length)
+      ? `<div class="kw-hit">关键词：${q.keywords.map(k => esc(k)).join('、')}</div>` : '';
+    return `<article class="card preview-doc-item" data-preview-idx="${i}">
+      <div class="preview-item-head">
+        <span class="preview-item-no">第 ${i + 1} / ${total} 题</span>
         <span class="tag tag-${q.type}">${TYPE_LABEL[q.type] || '题目'}</span>
         <span class="tag tag-preview">答案已显示</span>
       </div>
@@ -1789,15 +1789,28 @@ function renderPreview(){
         ${keywords}
         ${analysisHtml(q, false)}
       </div>
-    </section>
-    <div class="preview-start-row">
+    </article>`;
+  }).join('');
+  return `<div class="page preview-page">
+    <header class="quiz-head">
+      <button class="icon-btn" onclick="appBack()" title="返回首页">←</button>
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress"><div class="quiz-progress-bar" style="width:100%"></div></div>
+        <div class="quiz-count">先看一遍 · 共 ${total} 题 <span class="quiz-lock-badge">先看不记分</span></div>
+      </div>
+      <span class="quiz-mode-badge">上下滑动</span>
+    </header>
+    <div class="card preview-doc-intro">
+      题目、选项、正确答案和解析按顺序排在下方。<b>往下滑动</b>就能一题一题看，不用点“上一题 / 下一题”。
+    </div>
+    <div class="preview-doc" id="previewDoc">${itemsHtml}</div>
+    <div class="preview-doc-end">
+      <button class="primary-btn" onclick="startQuizFromPreview()">${startLabel}</button>
+      <div class="hint">${saved ? '检测到上次答题进度，开始后会恢复上次进度。' : '先看模式不会记录成绩和错题；看懂后再开始做题。'}</div>
+    </div>
+    <div class="preview-sticky-bar">
       <button class="primary-btn" onclick="startQuizFromPreview()">${startLabel}</button>
     </div>
-    <div class="nav-row">
-      <button class="secondary-btn" onclick="previewMove(-1)" ${i <= 0 ? 'disabled' : ''}>← 上一题</button>
-      <button class="secondary-btn" onclick="previewMove(1)" ${i >= pv.list.length - 1 ? 'disabled' : ''}>下一题 →</button>
-    </div>
-    <div class="hint">${saved ? '检测到上次答题进度，开始后会恢复上次进度。' : '先看模式不会记录成绩和错题；左右滑动翻题，理解后再开始做题。'}</div>
   </div>`;
 }
 function kwHitText(q, ans){
@@ -2066,16 +2079,8 @@ function openPreview(){
   if(!pool.length) return toast('当前筛选下没有题目');
   clearAutoNext();
   const prep = prepareQuizQuestions(pool);
-  state.preview = { bankId: bank.id, list: prep.list, optOrders: prep.optOrders, idx: 0 };
+  state.preview = { bankId: bank.id, list: prep.list, optOrders: prep.optOrders };
   state.view = 'preview';
-  window.scrollTo(0, 0);
-  render();
-}
-function previewMove(delta){
-  const pv = state.preview; if(!pv || !pv.list.length) return;
-  const next = Math.min(Math.max(0, (Number(pv.idx) || 0) + delta), pv.list.length - 1);
-  if(next === pv.idx) return;
-  pv.idx = next;
   window.scrollTo(0, 0);
   render();
 }
@@ -2511,10 +2516,6 @@ document.addEventListener('touchstart', e => {
   if(t && t.closest && t.closest('textarea,input,select')){ swipeStart = null; return; }
   const sx = e.touches[0].clientX;
   const sy = e.touches[0].clientY;
-  if(state.view === 'preview' && state.preview){
-    swipeStart = { x: sx, y: sy, t: Date.now(), mode: 'preview' };
-    return;
-  }
   if(state.view === 'quiz' && state.quiz){
     if(sx < 28 || sx > window.innerWidth - 28){ swipeStart = null; return; }
     swipeStart = { x: sx, y: sy, t: Date.now(), mode: 'quiz' };
@@ -2538,12 +2539,6 @@ document.addEventListener('touchend', e => {
   const dt = Date.now() - start.t;
   if(dt > 900 || Math.abs(dx) < 60) return;
   if(Math.abs(dy) > Math.abs(dx) * 0.75) return;
-  if(start.mode === 'preview'){
-    if(state.view !== 'preview' || !state.preview) return;
-    lastSwipeTs = Date.now();
-    previewMove(dx < 0 ? 1 : -1);
-    return;
-  }
   if(start.mode === 'quiz'){
     if(state.view !== 'quiz' || !state.quiz) return;
     lastSwipeTs = Date.now();
