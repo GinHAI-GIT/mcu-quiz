@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.18-2",
+  "version": "2026.12.18-7",
   "androidVersionCode": 10,
   "androidVersionName": "1.9",
-  "notes": "题喵喵 v1.9：先看一遍改为文档式连续阅读，题目、选项、正确答案和解析按顺序排列，上下滑动一题一题看，不再用“上一题 / 下一题”按钮。原有题库、错题、答题进度和导入题库都会保留。",
+  "notes": "题喵喵网页版已更新到 2026.12.18-7；安卓 APP v1.10 正在准备推送。",
   "apkUrl": "https://ginhai-git.github.io/mcu-quiz/mcu-quiz.apk",
   "pageUrl": "https://ginhai-git.github.io/mcu-quiz/"
 }
