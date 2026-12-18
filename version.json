@@ -1,8 +1,8 @@
 {
   "version": "2026.12.18-7",
-  "androidVersionCode": 10,
-  "androidVersionName": "1.9",
-  "notes": "题喵喵网页版已更新到 2026.12.18-7；安卓 APP v1.10 正在准备推送。",
+  "androidVersionCode": 11,
+  "androidVersionName": "1.10",
+  "notes": "题喵喵题库更新：单片机测试题（五）10题（补全并核对第4题）、测试题（六）5道设计题；毛概课堂重点题21题、毛概全部题库99题；单片机全部题库168题；恢复学习通单片机原题图片。安卓 APP 更新到 v1.10，覆盖安装保留原有题库、错题、答题进度和导入题库。",
   "apkUrl": "https://ginhai-git.github.io/mcu-quiz/mcu-quiz.apk",
   "pageUrl": "https://ginhai-git.github.io/mcu-quiz/"
 }
