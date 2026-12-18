@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.17-7",
-  "androidVersionCode": 8,
-  "androidVersionName": "1.7",
-  "notes": "题喵喵 v1.7：安卓 APP 强制更新，安装后保留题库、错题、答题进度和导入的题库；公告阅读 10 秒后可关闭；书架新增「我的题库」并支持左右滑动。",
+  "version": "2026.12.18-1",
+  "androidVersionCode": 9,
+  "androidVersionName": "1.8",
+  "notes": "题喵喵 v1.8：新增“先看一遍”模式，刷题前可查看题目、选项、正确答案和解析，不记成绩；看懂后再开始做题。原有题库、错题、答题进度和导入题库都会保留。",
   "apkUrl": "https://ginhai-git.github.io/mcu-quiz/mcu-quiz.apk",
   "pageUrl": "https://ginhai-git.github.io/mcu-quiz/"
 }
