@@ -1,11 +1,24 @@
-const CACHE = 'mcu-quiz-v17';
+const CACHE = 'mcu-quiz-v22';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './assets/qimg/int0-c587c2.png',
+  './assets/qimg/int1-df186a.png',
+  './assets/qimg/int1-8e8110.png',
+  './assets/qimg/test6-q1.png',
+  './assets/qimg/test6-q2.png',
+  './assets/qimg/test6-q3.png',
+  './assets/qimg/test6-q4.png',
+  './assets/qimg/test6-q5.png',
+  './assets/qimg/test5-q4.png',
+  './assets/qimg/test5-q7.png',
+  './assets/qimg/test5-q8.png',
+  './assets/qimg/test5-q9.png',
+  './assets/qimg/test5-q10.png'
 ];
 
 self.addEventListener('install', (event) => {
