@@ -1,7 +1,7 @@
 {
   "version": "2026.12.21-3",
-  "androidVersionCode": 11,
-  "androidVersionName": "1.10",
+  "androidVersionCode": 12,
+  "androidVersionName": "1.11",
   "notes": "题喵喵更新：毛概新增《2026-12-21 政治考题（30题）》（21 道单选、9 道多选），已与现有毛概题库逐题查重；第 58 题与已有客观题重复，已剔除，无重复题；毛概全部题库由 99 题扩充到 129 题。安卓 APP 同步更新到 v1.11，覆盖安装后保留原有题库、错题、答题进度和导入题库。",
   "apkUrl": "https://ginhai-git.github.io/mcu-quiz/mcu-quiz.apk",
   "pageUrl": "https://ginhai-git.github.io/mcu-quiz/"
